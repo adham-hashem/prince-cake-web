@@ -1,0 +1,69 @@
+# Prince Cake — Vercel + Supabase
+
+This folder is a standalone repository root. `frontend/` contains the React/Vite site. `backend/` contains its Node.js API, exposed through `api/index.js` as a Vercel Function. Supabase provides Postgres, Auth, and product image storage. The old ASP.NET server is not required for this deployment.
+
+## Set up Supabase
+
+1. Create a **new, empty** Supabase project. The initial migration creates the app tables; do not point it at the old production database without reviewing the schema first.
+2. Copy the project URL, publishable/anon key, and secret/service-role key from Supabase. Keep the secret key on the server only.
+3. If using Google sign-in, enable Google under Supabase Authentication → Providers and configure its OAuth client. Set the same Google client ID as `VITE_GOOGLE_CLIENT_ID` in Vercel.
+4. Set the Supabase Authentication site URL to the Vercel deployment URL and add the production and preview URLs to the allowed redirect list as needed.
+
+The migration creates a public `product-images` storage bucket. Database tables have RLS enabled with no public policies; all reads and writes go through the Vercel API, which checks the caller's Supabase Auth token and admin role.
+
+After the first admin has signed in, promote that account in the Supabase SQL editor:
+
+```sql
+update public.profiles
+set role = 'Admin'
+where email = 'admin@example.com';
+```
+
+Sign out and back in to refresh the admin UI.
+
+## Push this folder to a new GitHub repository
+
+Run these commands **inside this folder**, not the parent PrinceCake directory:
+
+```bash
+git init -b main
+git add .
+git commit -m "Prepare Prince Cake for Vercel and Supabase"
+git remote add origin https://github.com/YOUR-ACCOUNT/YOUR-NEW-REPO.git
+git push -u origin main
+```
+
+Create the new empty GitHub repository first. `.gitignore` excludes `.env`, `node_modules`, and `dist`. Review `git status` before the first push.
+
+## Migrations with GitHub Actions
+
+Add these encrypted secrets to the GitHub repository's **production** environment:
+
+| Secret | Value |
+| --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | Scoped Supabase personal access token for this project |
+| `SUPABASE_DB_PASSWORD` | New project's database password |
+| `SUPABASE_PROJECT_ID` | New project's reference ID from its dashboard URL |
+
+The workflow at `.github/workflows/migrate.yml` runs on changes to `supabase/migrations/` pushed to `main`, or manually from Actions. It links the project and runs `supabase db push --yes`. Wait for its first successful run before sending traffic to the Vercel deployment. Add future schema changes as new timestamped SQL files; do not edit an already applied migration. [Supabase's environment guide](https://supabase.com/docs/guides/deployment/managing-environments) describes the same CLI and GitHub Actions flow.
+
+## Deploy one Vercel project
+
+1. Import the new GitHub repository into Vercel. Set **Root Directory** to the repository root. The included `vercel.json` builds `frontend/` to `dist/` and routes `/api/*` to the Node API.
+2. Add these Vercel environment variables for Production (and corresponding Preview values if desired):
+
+   | Variable | Value |
+   | --- | --- |
+   | `SUPABASE_URL` | Project URL |
+   | `SUPABASE_ANON_KEY` | Publishable/anon key |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Secret/service-role key |
+   | `VITE_GOOGLE_CLIENT_ID` | Google OAuth client ID, if using Google sign-in |
+   | `VITE_API_BASE_URL` | Leave unset for same-origin `/api` requests |
+
+3. Deploy. Only variables prefixed `VITE_` enter the browser bundle. Never prefix the Supabase secret key with `VITE_`.
+
+For local development, copy `.env.example` to `.env.local`, fill in keys, install dependencies with `npm install`, install the Vercel CLI, and run `npm run dev`. `npm run build` builds the frontend; `npm run check` also checks the API JavaScript syntax.
+
+## Migration boundaries
+
+The SQL migration creates a fresh schema. It does **not** copy existing ASP.NET database rows, users, passwords, or product images. Existing account passwords cannot be reused in Supabase Auth without a separate account migration. Admin order notifications now appear in the site inbox; Firebase browser push was removed. The checkout records a pending order and does not charge an online payment method. Configure a payment provider before offering prepaid checkout.

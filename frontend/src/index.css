@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===================================
+   MOBILE VIEWPORT FIX
+   Prevents horizontal scrolling on mobile devices,
+   especially after OAuth login
+   =================================== */
+
+/* Prevent horizontal scroll on mobile */
+html,
+body {
+  overflow-x: hidden;
+  width: 100vw;
+  /* Enforce viewport width */
+  max-width: 100vw;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Ensure all children respect viewport bounds */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  max-width: 100vw;
+  /* Hard constraint */
+}
+
+#root {
+  overflow-x: hidden;
+  /* Extra safety for the extensive root */
+  width: 100%;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Fix for RTL layout on mobile - smooth scrolling for iOS Safari */
+body {
+  -webkit-overflow-scrolling: touch;
+}
