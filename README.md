@@ -62,6 +62,34 @@ Create a GitHub environment named `production` and put the secrets there. The wo
 
 For local development, copy `.env.example` to `.env.local`, fill in keys, install dependencies with `npm ci`, install the Vercel CLI, and run `npm run dev`. `npm run build` builds the frontend; `npm run check` also checks the API JavaScript syntax.
 
+## Telegram order notifications
+
+The admin orders page at `/admin/orders` shows both order types in separate sections. Each new order also sends a message to the configured Telegram chat with its type, reference number, amount, and a link to its section in the admin page.
+
+1. Open [BotFather](https://t.me/BotFather) and run `/newbot` to obtain a bot token.
+2. Open your new bot and press **Start** for a private chat, or add it to a private staff group and send `/start@YOUR_BOT_USERNAME` there.
+3. Run the following in PowerShell to list chat IDs from recent messages. The token prompt hides the input. Pick the ID of the chat where you sent the command.
+
+   ```powershell
+   $botToken = Read-Host 'Telegram bot token' -MaskInput
+   try {
+     $updates = Invoke-RestMethod "https://api.telegram.org/bot$botToken/getUpdates"
+     $updates.result | ForEach-Object { $_.message.chat } | Select-Object id, title, type -Unique
+   } finally {
+     Remove-Variable botToken
+   }
+   ```
+
+4. Add the following server environment variables to the Vercel **Production** environment and redeploy.
+
+   | Variable | Value |
+   | --- | --- |
+   | `TELEGRAM_BOT_TOKEN` | Token from BotFather |
+   | `TELEGRAM_CHAT_ID` | ID of the private chat or staff group, including any minus sign |
+   | `TELEGRAM_SITE_URL` | Optional HTTPS origin of your custom domain. Defaults to Vercel's production URL when available |
+
+5. Place one test order of each type and confirm the messages arrive in Telegram. If a send fails, the order remains in the dashboard. Check the Vercel Function logs for Telegram errors.
+
 ## Before accepting orders
 
 1. Confirm the first migration Action succeeded and `/api/health` returns `{ "ok": true }` on the deployed URL. Confirm `/api/products` responds without a 503 error.

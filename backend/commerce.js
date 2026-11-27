@@ -1,4 +1,5 @@
 import { actor, body, clients, field, getOne, HttpError, json, number, page, pagination, positive, unwrap } from './lib.js';
+import { sendTelegramOrder } from './telegram.js';
 
 async function savedCart(userId) {
   const { db } = clients();
@@ -133,8 +134,11 @@ export async function orderRoutes(request, parts, url) {
         shippingFee: Number(shipping.fee), productsSubtotal, notes: field(input, 'notes', null), paymentTransactionId: null },
     };
     const created = unwrap(await db.from('orders').insert(row).select().single());
-    const notice = await db.from('notifications').insert({ kind: 'order', source_id: created.id,
-      data: { orderId: created.id, title: 'New order', body: `${fullName}: ${total} EGP`, sentAt: new Date().toISOString(), success: true } });
+    const [notice] = await Promise.all([
+      db.from('notifications').insert({ kind: 'order', source_id: created.id,
+        data: { orderId: created.id, title: 'New order', body: `${fullName}: ${total} EGP`, sentAt: new Date().toISOString(), success: true } }),
+      sendTelegramOrder({ kind: 'order', orderNumber: created.order_number, amount: total }),
+    ]);
     if (notice.error) console.error('Order notification failed:', notice.error);
     return json(orderView(created), 201);
   }

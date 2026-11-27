@@ -335,7 +335,7 @@ const CustomOrdersManagement: React.FC = () => {
   };
 
   return (
-    <div className="p-3 sm:p-4 md:p-6 bg-gradient-to-b from-purple-50 via-pink-50 to-amber-50 min-h-screen">
+    <div>
       {/* Header */}
       <div className="mb-4 sm:mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3">
@@ -343,7 +343,7 @@ const CustomOrdersManagement: React.FC = () => {
             <Cake className="h-5 w-5 sm:h-6 sm:w-6 text-purple-600" />
           </div>
           <div>
-            <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-purple-900">إدارة الطلبات الخاصة</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-purple-900">الطلبات المخصصة</h2>
             <p className="text-xs sm:text-sm text-purple-600">إجمالي: {totalItems}</p>
           </div>
         </div>
@@ -351,7 +351,7 @@ const CustomOrdersManagement: React.FC = () => {
 
       {/* Stats Cards */}
       {stats && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 md:gap-4 mb-4 sm:mb-6">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-4 sm:mb-6">
           <div className="bg-gradient-to-br from-yellow-50 to-amber-50 border-2 border-yellow-200 rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-md">
             <div className="flex items-center justify-between mb-1 sm:mb-2">
               <Clock3 className="h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 text-yellow-600" />
@@ -405,7 +405,7 @@ const CustomOrdersManagement: React.FC = () => {
 
       {/* Filters */}
       <div className="bg-white rounded-xl sm:rounded-2xl shadow-xl p-3 sm:p-4 md:p-6 mb-4 sm:mb-6 border-2 border-purple-100">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4">
           <div>
             <label className="block text-xs sm:text-sm font-bold text-purple-900 mb-2">
               <Search className="inline h-3 w-3 sm:h-4 sm:w-4 ml-1" />
@@ -501,7 +501,7 @@ const CustomOrdersManagement: React.FC = () => {
             {orders.map((order) => (
               <div
                 key={order.id}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 sm:p-4 border-2 border-purple-100 rounded-lg sm:rounded-xl bg-gradient-to-r from-white to-purple-50 hover:shadow-md transition-all"
+                className="flex flex-col p-3 sm:p-4 border-2 border-purple-100 rounded-lg sm:rounded-xl bg-gradient-to-r from-white to-purple-50 hover:shadow-md transition-all"
               >
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-2">
@@ -510,7 +510,7 @@ const CustomOrdersManagement: React.FC = () => {
                       {getStatusText(order.status)}
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2 text-xs sm:text-sm text-gray-600">
                     <div className="flex items-center gap-1">
                       <User className="h-3 w-3 sm:h-4 sm:w-4 text-purple-600 flex-shrink-0" />
                       <span className="truncate">{order.customerName}</span>
@@ -544,7 +544,7 @@ const CustomOrdersManagement: React.FC = () => {
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5 sm:gap-2 mt-3 sm:mt-0 sm:mr-3">
+                <div className="flex items-center gap-1.5 sm:gap-2 mt-3">
                   <button
                     onClick={() => {
                       setSelectedOrder(order);

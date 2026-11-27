@@ -34,7 +34,7 @@ import OrderDetails from './pages/OrderDetails';
 // Admin Pages
 import AdminPage from './pages/admin/AdminPage';
 import ProductsManagement from './pages/admin/ProductsManagement';
-import OrdersManagement from './pages/admin/OrdersManagement';
+import AdminOrdersPage from './pages/admin/AdminOrdersPage';
 import CustomersManagement from './pages/admin/CustomersManagement';
 import DiscountCodesManagement from './pages/admin/DiscountCodesManagement';
 import ShippingManagement from './pages/admin/ShippingManagement';
@@ -44,7 +44,6 @@ import CompleteProfile from './pages/CompleteProfile';
 import ProfilePage from './pages/ProfilePage';
 import CustomOrders from './pages/CustomOrders';
 import CakeConfigurationManagement from './pages/admin/CakeConfigurationManagement';
-import CustomOrdersManagement from './pages/admin/CustomOrdersManagement';
 import MyCustomOrders from './pages/MyCustomOrders';
 import BreakfastBoxesPage from './pages/BreakfastBoxesPage';
 
@@ -170,13 +169,13 @@ function AppContent() {
               <Route path="notifications" element={<OrderNotifications />} />
               <Route path="custom-notifications" element={<CustomOrderNotifications />} />
               <Route path="products" element={<ProductsManagement />} />
-              <Route path="orders" element={<OrdersManagement />} />
+              <Route path="orders" element={<AdminOrdersPage />} />
               <Route path="customers" element={<CustomersManagement />} />
               <Route path="discounts" element={<DiscountCodesManagement />} />
               <Route path="shipping" element={<ShippingManagement />} />
               <Route
                 path="custom-orders-management"
-                element={<CustomOrdersManagement />}
+                element={<Navigate to="/admin/orders#custom-orders" replace />}
               />
               <Route
                 path="cake-configuration"

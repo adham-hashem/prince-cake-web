@@ -1,4 +1,5 @@
 import { actor, body, bool, cleanData, clients, field, getOne, HttpError, json, number, page, pagination, positive, unwrap, uploadImage, view } from './lib.js';
+import { sendTelegramOrder } from './telegram.js';
 
 const config = { occasions: 'cake_occasions', sizes: 'cake_sizes', flavors: 'cake_flavors' };
 const allowed = {
@@ -122,8 +123,11 @@ export async function customOrderRoutes(request, parts, url) {
       designImageUrl, estimatedPrice: estimatedPrice + (designImageUrl ? 100 : 0), finalPrice: null };
     const created = unwrap(await db.from('custom_orders').insert({ order_number: `PC-C-${Date.now()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
       user_id: user?.id || null, customer_phone: customerPhone, data }).select().single());
-    const notice = await db.from('notifications').insert({ kind: 'custom_order', source_id: created.id,
-      data: { customOrderId: created.id, title: 'New custom cake order', body: `${customerName}: ${data.estimatedPrice} EGP`, sentAt: new Date().toISOString(), success: true } });
+    const [notice] = await Promise.all([
+      db.from('notifications').insert({ kind: 'custom_order', source_id: created.id,
+        data: { customOrderId: created.id, title: 'New custom cake order', body: `${customerName}: ${data.estimatedPrice} EGP`, sentAt: new Date().toISOString(), success: true } }),
+      sendTelegramOrder({ kind: 'custom_order', orderNumber: created.order_number, amount: data.estimatedPrice }),
+    ]);
     if (notice.error) console.error('Custom order notification failed:', notice.error);
     return json(customView(created), 201);
   }

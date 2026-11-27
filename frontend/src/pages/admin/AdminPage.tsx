@@ -26,7 +26,6 @@ const AdminPage: React.FC = () => {
     { to: '/admin/customers', icon: Users, label: 'إدارة العملاء' },
     { to: '/admin/discounts', icon: Tag, label: 'أكواد الخصم' },
     { to: '/admin/shipping', icon: Truck, label: 'رسوم الشحن' },
-    { to: '/admin/custom-orders-management', icon: Truck, label: 'طلبات مخصصة' },
     { to: '/admin/cake-configuration', icon: Truck, label: 'تكوين الكعكة' },
     { to: '/admin/notifications', icon: Bell, label: 'إشعارات الطلبات' },
     { to: '/admin/custom-notifications', icon: Bell, label: 'إشعارات الطلبات الخاصة' }
@@ -175,7 +174,7 @@ const AdminPage: React.FC = () => {
           </div>
 
           {/* Main Content */}
-          <div className="lg:col-span-3">
+          <div className="min-w-0 lg:col-span-3">
             <div className="bg-white rounded-2xl shadow-xl p-4 sm:p-6 border border-purple-100">
               <Outlet />
             </div>

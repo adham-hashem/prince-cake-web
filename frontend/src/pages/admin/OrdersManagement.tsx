@@ -523,7 +523,7 @@ const OrdersManagement: React.FC = () => {
             <ShoppingCart className="h-6 w-6 text-purple-600" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-purple-900">إدارة الطلبات</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-purple-900">الطلبات العادية</h2>
             <p className="text-sm text-purple-600">إجمالي الطلبات: {totalItems}</p>
           </div>
         </div>
@@ -580,7 +580,7 @@ const OrdersManagement: React.FC = () => {
 
       {/* Filters */}
       <div className={`bg-gradient-to-br from-white to-purple-50 rounded-2xl shadow-xl border-2 border-purple-100 p-6 mb-6 ${showFilters ? 'block' : 'hidden sm:block'}`}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="hidden sm:block relative">
             <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-purple-400 h-4 w-4" />
             <input
@@ -596,7 +596,7 @@ const OrdersManagement: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-right font-medium"
+            className="min-w-0 px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-right font-medium"
             dir="rtl"
           >
             <option value="all">جميع الحالات</option>
@@ -610,7 +610,7 @@ const OrdersManagement: React.FC = () => {
           <select
             value={paymentMethodFilter}
             onChange={(e) => setPaymentMethodFilter(e.target.value)}
-            className="px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-right font-medium"
+            className="min-w-0 px-4 py-3 border-2 border-purple-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-right font-medium"
             dir="rtl"
           >
             <option value="all">جميع طرق الدفع</option>
@@ -648,7 +648,7 @@ const OrdersManagement: React.FC = () => {
       ) : (
         <>
           {/* Desktop Table View */}
-          <div className="hidden md:block bg-white rounded-2xl shadow-xl border-2 border-purple-100 overflow-hidden">
+          <div className="hidden md:block xl:hidden bg-white rounded-2xl shadow-xl border-2 border-purple-100 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="min-w-full">
                 <thead className="bg-gradient-to-r from-purple-50 to-pink-50">
@@ -933,12 +933,12 @@ const OrdersManagement: React.FC = () => {
           </div>
 
           {/* Mobile Card View */}
-          <div className="block md:hidden space-y-4">
+          <div className="space-y-4 md:hidden xl:block">
             {filteredOrders.map((order) => {
               const previous = getPreviousStatus(order.status);
               return (
                 <div key={order.id} className="bg-white rounded-2xl shadow-lg border-2 border-purple-100 p-4 transition-all duration-200 hover:shadow-xl">
-                  <div className="flex justify-between items-start mb-3">
+                  <div className="flex flex-wrap gap-2 justify-between items-start mb-3">
                     <div className="flex items-center gap-2">
                       <ShoppingCart className="h-5 w-5 text-purple-600" />
                       <div>

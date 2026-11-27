@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, type Location } from 'react-router-dom';
 import { ArrowRight, Sparkles, Heart, Cake, Star } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../contexts/AuthContext';
@@ -10,6 +10,7 @@ const LoginPage: React.FC = () => {
   const { login, googleLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const returnLocation = (location.state as { from?: Location } | null)?.from;
 
   // Form states
   const [email, setEmail] = useState('');
@@ -62,8 +63,7 @@ const LoginPage: React.FC = () => {
 
     try {
       const loginResponse = await login(email, password);
-      const from = (location.state as any)?.from?.pathname || loginResponse.redirectTo;
-      navigate(from, { replace: true });
+      navigate(returnLocation || loginResponse.redirectTo, { replace: true });
     } catch (err: any) {
       console.error('Login error:', err);
       setError(err.message || 'حدث خطأ أثناء تسجيل الدخول. يرجى المحاولة مرة أخرى.');
@@ -82,8 +82,7 @@ const LoginPage: React.FC = () => {
       if (!idToken) throw new Error('لم يتم استلام رمز جوجل التعريفي.');
 
       const loginResponse = await googleLogin(idToken);
-      const from = (location.state as any)?.from?.pathname || loginResponse.redirectTo;
-      navigate(from, { replace: true });
+      navigate(returnLocation || loginResponse.redirectTo, { replace: true });
     } catch (err: any) {
       console.error('Google Sign-In error:', err);
       setError(err.message || 'حدث خطأ أثناء تسجيل الدخول. يرجى المحاولة مرة أخرى.');
