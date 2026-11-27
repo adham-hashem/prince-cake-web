@@ -144,6 +144,6 @@ grant all on public.profiles, public.products, public.offers, public.shipping_fe
   to service_role;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('product-images', 'product-images', true, 6291456,
+values ('product-images', 'product-images', true, 4194304,
         array['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
 on conflict (id) do nothing;

@@ -28,4 +28,4 @@ jobs:
       - name: Link project
         run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
       - name: Apply pending migrations
-        run: supabase db push --yes
+        run: supabase db push --yes --remote

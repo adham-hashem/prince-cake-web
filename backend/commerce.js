@@ -121,7 +121,7 @@ export async function orderRoutes(request, parts, url) {
     const discount = await validDiscount(field(input, 'discountCode'), productsSubtotal);
     const total = Math.max(0, Math.round((productsSubtotal - discount.amount + Number(shipping.fee)) * 100) / 100);
     const paymentMethod = number(field(input, 'paymentMethod', 0));
-    if (![0, 1, 2].includes(paymentMethod)) throw new HttpError(400, 'Invalid payment method.');
+    if (paymentMethod !== 0) throw new HttpError(400, 'Only payment on delivery is available.');
     const deliveryDate = field(input, 'deliveryDate');
     if (!deliveryDate || Number.isNaN(Date.parse(deliveryDate))) throw new HttpError(400, 'Valid delivery date is required.');
     const row = {

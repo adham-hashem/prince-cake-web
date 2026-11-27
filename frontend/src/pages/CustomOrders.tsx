@@ -140,11 +140,7 @@ export default function CustomOrders() {
   const apiUrl = (import.meta.env.VITE_API_BASE_URL || window.location.origin);
 
   const paymentMethods: PaymentMethodOption[] = useMemo(
-    () => [
-      { value: 'cash', label: 'كاش', icon: '💵' },
-      { value: 'vodafoneCash', label: 'فودافون كاش', icon: '📱' },
-      { value: 'instapay', label: 'إنستا باي', icon: '🏦' },
-    ],
+    () => [{ value: 'cash', label: 'الدفع عند الاستلام', icon: '💵' }],
     []
   );
 
@@ -359,8 +355,8 @@ export default function CustomOrders() {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert('حجم الصورة يجب أن لا يتجاوز 5 ميجابايت');
+    if (file.size > 4 * 1024 * 1024) {
+      alert('حجم الصورة يجب أن لا يتجاوز 4 ميجابايت');
       return;
     }
 

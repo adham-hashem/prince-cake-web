@@ -110,13 +110,15 @@ export async function customOrderRoutes(request, parts, url) {
     ]);
     if (!occasion || !size) throw new HttpError(400, 'Invalid cake configuration.');
     const estimatedPrice = await cakePrice(occasionId, sizeId, flavorIds);
+    const paymentMethod = number(field(input, 'paymentMethod', 0));
+    if (paymentMethod !== 0) throw new HttpError(400, 'Only payment on delivery is available.');
     const image = field(input, 'designImage');
     const designImageUrl = image instanceof File ? await uploadImage(image, 'designs') : null;
     const data = { customerName, customerPhone, additionalPhone: field(input, 'additionalPhone', ''), address: field(input, 'address', ''),
       occasionId, sizeId, flavorIds, occasionName: occasion.data.nameAr || occasion.data.name,
       sizeName: size.data.nameAr || size.data.name, flavorNames: (unwrap(flavors) || []).map(f => f.data.nameAr || f.data.name),
       customText: field(input, 'customText', ''), pickupDate, pickupTime: field(input, 'pickupTime', ''),
-      notes: field(input, 'notes', ''), paymentMethod: number(field(input, 'paymentMethod')),
+      notes: field(input, 'notes', ''), paymentMethod,
       designImageUrl, estimatedPrice: estimatedPrice + (designImageUrl ? 100 : 0), finalPrice: null };
     const created = unwrap(await db.from('custom_orders').insert({ order_number: `PC-C-${Date.now()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
       user_id: user?.id || null, customer_phone: customerPhone, data }).select().single());

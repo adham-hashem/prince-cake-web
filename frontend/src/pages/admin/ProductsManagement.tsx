@@ -244,6 +244,11 @@ const ProductsManagement: React.FC = () => {
         .filter(file => file !== null)
         .forEach(file => formData.append('imageFiles', file as File));
 
+      if ([...formData.values()].reduce((size, value) => size + (value instanceof File ? value.size : value.length), 0) > 4 * 1024 * 1024) {
+        alert('إجمالي الصور والبيانات يجب ألا يتجاوز 4 ميجابايت. ارفع صورًا أقل أو أصغر.');
+        return;
+      }
+
       const response = await fetch(`${apiUrl}/api/products`, {
         method: 'POST',
         headers: {
@@ -362,6 +367,11 @@ const ProductsManagement: React.FC = () => {
         deletedImageIds.forEach((id, index) => {
           formData.append(`imageIdsToDelete[${index}]`, id);
         });
+      }
+
+      if ([...formData.values()].reduce((size, value) => size + (value instanceof File ? value.size : value.length), 0) > 4 * 1024 * 1024) {
+        alert('إجمالي الصور والبيانات يجب ألا يتجاوز 4 ميجابايت. ارفع صورًا أقل أو أصغر.');
+        return;
       }
 
       const response = await fetch(`${apiUrl}/api/products/${editingProduct.id}`, {

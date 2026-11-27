@@ -8,6 +8,7 @@ This folder is a standalone repository root. `frontend/` contains the React/Vite
 2. Copy the project URL, publishable/anon key, and secret/service-role key from Supabase. Keep the secret key on the server only.
 3. If using Google sign-in, enable Google under Supabase Authentication → Providers and configure its OAuth client. Set the same Google client ID as `VITE_GOOGLE_CLIENT_ID` in Vercel.
 4. Set the Supabase Authentication site URL to the Vercel deployment URL and add the production and preview URLs to the allowed redirect list as needed.
+5. For public email registration and password reset, configure a custom SMTP provider in Supabase Auth. Supabase's default mail service is for testing and will not deliver to arbitrary customers.
 
 The migration creates a public `product-images` storage bucket. Database tables have RLS enabled with no public policies; all reads and writes go through the Vercel API, which checks the caller's Supabase Auth token and admin role.
 
@@ -26,14 +27,11 @@ Sign out and back in to refresh the admin UI.
 Run these commands **inside this folder**, not the parent PrinceCake directory:
 
 ```bash
-git init -b main
-git add .
-git commit -m "Prepare Prince Cake for Vercel and Supabase"
 git remote add origin https://github.com/YOUR-ACCOUNT/YOUR-NEW-REPO.git
 git push -u origin main
 ```
 
-Create the new empty GitHub repository first. `.gitignore` excludes `.env`, `node_modules`, and `dist`. Review `git status` before the first push.
+This folder already has its own Git repository and an initial commit. Create a new empty GitHub repository first, without a generated README or license. Commit any further local changes before pushing. `.gitignore` excludes `.env`, `node_modules`, and `dist`. Review `git status` before the first push.
 
 ## Migrations with GitHub Actions
 
@@ -45,7 +43,7 @@ Add these encrypted secrets to the GitHub repository's **production** environmen
 | `SUPABASE_DB_PASSWORD` | New project's database password |
 | `SUPABASE_PROJECT_ID` | New project's reference ID from its dashboard URL |
 
-The workflow at `.github/workflows/migrate.yml` runs on changes to `supabase/migrations/` pushed to `main`, or manually from Actions. It links the project and runs `supabase db push --yes`. Wait for its first successful run before sending traffic to the Vercel deployment. Add future schema changes as new timestamped SQL files; do not edit an already applied migration. [Supabase's environment guide](https://supabase.com/docs/guides/deployment/managing-environments) describes the same CLI and GitHub Actions flow.
+Create a GitHub environment named `production` and put the secrets there. The workflow at `.github/workflows/migrate.yml` runs on changes to `supabase/migrations/` pushed to `main`, or manually from Actions. It links the project and runs `supabase db push --yes --remote`. Wait for its first successful run before sending traffic to the Vercel deployment. Add future schema changes as new timestamped SQL files; do not edit an already applied migration. [Supabase's environment guide](https://supabase.com/docs/guides/deployment/managing-environments) describes the same CLI and GitHub Actions flow.
 
 ## Deploy one Vercel project
 
@@ -62,8 +60,17 @@ The workflow at `.github/workflows/migrate.yml` runs on changes to `supabase/mig
 
 3. Deploy. Only variables prefixed `VITE_` enter the browser bundle. Never prefix the Supabase secret key with `VITE_`.
 
-For local development, copy `.env.example` to `.env.local`, fill in keys, install dependencies with `npm install`, install the Vercel CLI, and run `npm run dev`. `npm run build` builds the frontend; `npm run check` also checks the API JavaScript syntax.
+For local development, copy `.env.example` to `.env.local`, fill in keys, install dependencies with `npm ci`, install the Vercel CLI, and run `npm run dev`. `npm run build` builds the frontend; `npm run check` also checks the API JavaScript syntax.
+
+## Before accepting orders
+
+1. Confirm the first migration Action succeeded and `/api/health` returns `{ "ok": true }` on the deployed URL. Confirm `/api/products` responds without a 503 error.
+2. Register the shop owner, promote their row in `public.profiles` with the SQL above, sign in again, and verify admin pages load.
+3. In the admin pages, add products, delivery fees for the governorates you serve, and cake occasions/sizes/flavors with their prices. The migration creates empty catalog tables; checkout cannot complete without a matching delivery fee.
+4. Test registration, login, password reset email, one product order, one custom cake order, and the admin order inbox on the deployed domain.
+5. Product uploads and custom cake design images pass through the Vercel Function. Keep each request's total image data below 4 MB. For larger or many images, use a direct-to-Supabase upload flow before launch.
+6. If you use a domain other than `www.princecake.com`, replace the URLs in `frontend/index.html` used for social/SEO metadata before launch.
 
 ## Migration boundaries
 
-The SQL migration creates a fresh schema. It does **not** copy existing ASP.NET database rows, users, passwords, or product images. Existing account passwords cannot be reused in Supabase Auth without a separate account migration. Admin order notifications now appear in the site inbox; Firebase browser push was removed. The checkout records a pending order and does not charge an online payment method. Configure a payment provider before offering prepaid checkout.
+The SQL migration creates a fresh schema. It does **not** copy existing ASP.NET database rows, users, passwords, or product images. Existing account passwords cannot be reused in Supabase Auth without a separate account migration. Admin order notifications now appear in the site inbox; Firebase browser push was removed. Both checkouts offer payment on delivery only; they record pending orders and do not charge cards or wallets. Discount usage limits are not enforced atomically by the current API, so do not launch limited-use coupon campaigns until this is implemented.

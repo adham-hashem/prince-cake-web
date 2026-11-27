@@ -128,8 +128,8 @@ export async function list(table, url, transform = view, apply = q => q) {
 
 export async function uploadImage(file, folder) {
   if (!(file instanceof File)) return null;
-  if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type) || file.size > 6 * 1024 * 1024) {
-    throw new HttpError(400, 'Image must be JPG, PNG, WebP or AVIF and at most 6 MB.');
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type) || file.size > 4 * 1024 * 1024) {
+    throw new HttpError(400, 'Image must be JPG, PNG, WebP or AVIF and at most 4 MB.');
   }
   const { db } = clients();
   const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif' }[file.type];
