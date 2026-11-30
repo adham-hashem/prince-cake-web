@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
+import { getImageUrl } from '../utils/imageUtils';
 
 const apiUrl = ((import.meta.env.VITE_API_BASE_URL || window.location.origin));
 
@@ -129,59 +130,36 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="bg-white shadow-md sticky top-0 z-50 border-b-2 border-pink-200">
-      <div className="container mx-auto px-4 py-3">
+    <header className="sticky top-0 z-50 border-b border-[#eadddf] bg-[#fffaf7]">
+      <div className="mx-auto max-w-7xl px-4 py-2.5 sm:px-8">
         {/* الصف العلوي */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           {/* اللوجو + الاسم */}
           <Link
             to="/"
-            className="flex items-center gap-3"
+            className="flex shrink-0 items-center gap-2.5"
           >
             <img
               src="/logoooo.jpeg"
-              alt="Prince Cake"
-              className="h-12 w-12 rounded-full object-cover"
+              alt=""
+              className="h-11 w-11 rounded-xl object-cover"
             />
-            <div className="hidden sm:block">
-              <h1 className="text-lg font-bold text-purple-900">
-                Prince Cake
-              </h1>
-              <p className="text-xs text-amber-600">
-                برنس الكيك في مصر
-              </p>
-            </div>
+            <span className="text-lg font-extrabold text-[#30163e]">برنس كيك</span>
           </Link>
-
-          {/* منيو في النص - ديسكتوب */}
-          <nav className="hidden md:flex items-center gap-6">
-            {menuItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`text-base font-medium transition-colors ${
-                  currentPage === item.path
-                    ? 'text-purple-700'
-                    : 'text-gray-700 hover:text-purple-600'
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
 
           {/* يمين: بحث + حساب + سلة + منيو موبايل */}
           <div className="flex items-center gap-3">
             {/* البحث ديسكتوب */}
             <div className="hidden md:flex items-center flex-1 max-w-md mx-4">
-              <div className="flex items-center space-x-reverse space-x-2 bg-gray-100 rounded-lg px-4 py-2 w-full">
+              <div className="flex w-full items-center gap-2 rounded-xl border border-[#eadddf] bg-white px-3 py-2 focus-within:border-[#a77bb4]">
                 <input
                   type="text"
                   placeholder="ابحث بكود الكيك..."
                   value={searchCode}
                   onChange={(e) => setSearchCode(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
-                  className="bg-transparent outline-none text-right flex-1"
+                  aria-label="ابحث بكود الكيك"
+                  className="min-w-0 flex-1 bg-transparent text-right outline-none"
                   dir="rtl"
                   disabled={isLoading}
                 />
@@ -289,6 +267,8 @@ const Header: React.FC = () => {
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="md:hidden p-2 rounded-full hover:bg-purple-50 transition-colors"
               aria-label="القائمة"
+              aria-expanded={isMenuOpen}
+              aria-controls="store-mobile-menu"
             >
               {isMenuOpen ? (
                 <X className="h-6 w-6 text-purple-700" />
@@ -298,6 +278,23 @@ const Header: React.FC = () => {
             </button>
           </div>
         </div>
+
+        <nav aria-label="أقسام المتجر" className="mt-2 hidden flex-wrap items-center gap-1 border-t border-[#eadddf] pt-1.5 md:flex">
+          {menuItems.map(item => (
+            <Link
+              key={item.path}
+              to={item.path}
+              aria-current={currentPage === item.path ? 'page' : undefined}
+              className={`rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors ${
+                currentPage === item.path
+                  ? 'bg-[#efe1f2] text-[#522365]'
+                  : 'text-[#54395e] hover:bg-[#f5eaf6]'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
         {/* حالات البحث */}
         {isLoading && (
@@ -310,7 +307,7 @@ const Header: React.FC = () => {
           <div className="mb-4 mt-3 p-4 bg-pink-50 rounded-lg border border-pink-100">
             <div className="flex items-center space-x-reverse space-x-4">
               <img
-                src={`${apiUrl}${searchResult.images[0].imagePath}`}
+                src={getImageUrl(searchResult.images?.[0]?.imagePath, apiUrl) || '/logoooo.jpeg'}
                 alt={searchResult.name}
                 className="w-16 h-16 object-cover rounded-lg"
               />
@@ -349,7 +346,7 @@ const Header: React.FC = () => {
 
         {/* منيو موبايل تحت الهيدر */}
         {isMenuOpen && (
-          <div className="md:hidden mt-4 pb-2 border-t border-gray-200 pt-4">
+          <div id="store-mobile-menu" className="mt-4 max-h-[70dvh] overflow-y-auto border-t border-[#eadddf] pb-2 pt-4 md:hidden">
             {/* بحث موبايل */}
             <div className="mb-4">
               <div className="flex items-center space-x-reverse space-x-2 bg-gray-100 rounded-lg px-3 py-2">

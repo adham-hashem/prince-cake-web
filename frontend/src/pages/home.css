@@ -1,0 +1,261 @@
+.cake-home {
+  --cake-ink: #30163e;
+  --cake-gold: #ffd199;
+  --cake-muted: #6d5476;
+  background: #fdf9f5;
+  color: var(--cake-ink);
+}
+
+.cake-shell {
+  width: min(100% - 2rem, 75rem);
+  margin-inline: auto;
+}
+
+.cake-hero {
+  overflow: hidden;
+  background: radial-gradient(ellipse at 100% 10%, #553063, transparent 65%), #291334;
+  color: #fff7ee;
+}
+
+.cake-hero-layout {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding-block: 2.6rem 1.5rem;
+}
+
+.cake-intro {
+  max-width: 34rem;
+}
+
+.cake-location, .cake-guest {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+.cake-location {
+  color: var(--cake-gold);
+}
+
+.cake-intro h1 {
+  margin-block: .8rem;
+  font-size: clamp(3.25rem, 8vw, 6.1rem);
+  font-weight: 900;
+  line-height: 1.13;
+}
+
+.cake-intro h1 span {
+  color: var(--cake-gold);
+}
+
+.cake-intro-copy {
+  max-width: 27rem;
+  color: #f2e1f0;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  line-height: 1.75;
+}
+
+.cake-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-block: 1.45rem 1rem;
+}
+
+.cake-button {
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  justify-content: center;
+  padding: .55rem 1.05rem;
+  border: 1px solid transparent;
+  border-radius: .8rem;
+  font-size: .95rem;
+  font-weight: 750;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+.cake-button-gold {
+  background: var(--cake-gold);
+  color: #2e163a;
+}
+
+.cake-button-gold:hover {
+  background: #ffdfb8;
+}
+
+.cake-button-outline {
+  border-color: #a487ad;
+  color: #fff7ee;
+}
+
+.cake-button-outline:hover {
+  background: #593463;
+}
+
+.cake-button-purple {
+  border-color: #dfcfe5;
+  background: #fff;
+  color: #522365;
+}
+
+.cake-button-purple:hover {
+  background: #f2e7f4;
+}
+
+.cake-button:focus-visible, .cake-department:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.cake-guest {
+  color: #e7d4e8;
+}
+
+.cake-hero-photo {
+  aspect-ratio: 1.27;
+  overflow: hidden;
+  border: 1px solid #ab7d9f;
+  border-radius: 2rem 2rem .9rem .9rem;
+  background: #54283f;
+}
+
+.cake-hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 67%;
+}
+
+.cake-departments, .cake-catalog {
+  padding-block: 2.25rem;
+}
+
+.cake-home h2 {
+  font-size: clamp(1.45rem, 3vw, 2.05rem);
+  font-weight: 850;
+  line-height: 1.35;
+}
+
+.cake-department-grid, .cake-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.cake-department-grid {
+  margin-block-start: 1.1rem;
+}
+
+.cake-department {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .7rem;
+  padding: .85rem;
+  border: 1px solid #eadddf;
+  border-radius: .95rem;
+  background: #fff;
+  transition: background-color .16s ease, border-color .16s ease;
+}
+
+.cake-department:hover {
+  background: #f8eff9;
+  border-color: #c9abd3;
+}
+
+.cake-department-icon {
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  place-items: center;
+  border-radius: .75rem;
+  background: #f3e6f7;
+  color: #633275;
+}
+
+.cake-department:nth-child(even) .cake-department-icon {
+  background: #faecdf;
+  color: #825226;
+}
+
+.cake-department-description {
+  display: block;
+  margin-block-start: .15rem;
+  color: var(--cake-muted);
+  font-size: .875rem;
+}
+
+.cake-catalog {
+  border-top: 1px solid #eadddf;
+  background: #f8f2fa;
+}
+
+.cake-catalog-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-block-end: 1.25rem;
+}
+
+.cake-catalog-state {
+  padding: 1.65rem;
+  border: 1px solid #eadddf;
+  border-radius: .95rem;
+  background: #fff;
+  color: var(--cake-muted);
+}
+
+.cake-catalog-state .cake-button {
+  margin-block-start: .75rem;
+}
+
+@media (min-width: 48rem) {
+  .cake-shell {
+    width: min(100% - 4rem, 75rem);
+  }
+
+  .cake-hero-layout {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    gap: clamp(1.5rem, 5vw, 5rem);
+    padding-block: 2.7rem;
+  }
+
+  .cake-hero-photo {
+    border-radius: 1rem 5rem 1rem 1rem;
+  }
+
+  .cake-department-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cake-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .cake-departments, .cake-catalog {
+    padding-block: 3rem;
+  }
+
+  .cake-department {
+    flex-direction: row;
+    align-items: center;
+    padding: 1rem;
+  }
+
+  .cake-department-icon {
+    flex-shrink: 0;
+  }
+
+  .cake-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

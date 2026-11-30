@@ -95,7 +95,7 @@ function PublicLayout() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col w-full overflow-x-hidden" dir="rtl">
       <Header />
-      <main className="flex-grow pb-24">
+      <main className="flex-grow">
         <Outlet />
       </main>
       <Footer />
