@@ -19,9 +19,12 @@
 
 .cake-hero-layout {
   display: grid;
-  gap: 2rem;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  align-content: center;
   align-items: center;
-  padding-block: 2.6rem 1.5rem;
+  gap: clamp(1rem, 4vh, 2rem);
+  padding-block: clamp(1.25rem, 5vh, 3rem);
 }
 
 .cake-intro {
@@ -223,7 +226,6 @@
   .cake-hero-layout {
     grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     gap: clamp(1.5rem, 5vw, 5rem);
-    padding-block: 2.7rem;
   }
 
   .cake-hero-photo {
@@ -237,6 +239,46 @@
   .cake-product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.1rem;
+  }
+}
+
+@media (max-height: 40rem) {
+  .cake-intro h1 {
+    font-size: clamp(2.5rem, 7vw, 4rem);
+    margin-block: .55rem;
+  }
+
+  .cake-hero-actions {
+    margin-block: 1rem .75rem;
+  }
+}
+
+@media (min-width: 36rem) and (max-height: 40rem) and (orientation: landscape) {
+  .cake-hero-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 1.25rem;
+  }
+
+  .cake-intro h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .cake-intro h1 br {
+    display: none;
+  }
+
+  .cake-intro h1 span {
+    margin-inline-start: .25em;
+  }
+
+  .cake-intro-copy {
+    line-height: 1.55;
+  }
+
+  .cake-hero-photo {
+    max-block-size: 65vh;
+    max-block-size: 65dvh;
   }
 }
 
