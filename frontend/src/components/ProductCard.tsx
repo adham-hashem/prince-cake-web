@@ -1,4 +1,5 @@
-import { CakeSlice } from 'lucide-react';
+import { memo } from 'react';
+import { ArrowLeft, CakeSlice } from 'lucide-react';
 import { getImageUrl } from '../utils/imageUtils';
 import type { Product } from '../types';
 
@@ -11,7 +12,7 @@ interface ProductCardProps {
   onAddToCart: (product: Product) => void;
 }
 
-export default function ProductCard({ product, onViewProduct }: ProductCardProps) {
+function ProductCard({ product, onViewProduct }: ProductCardProps) {
   const mainImage = product.images.find(image => image.isMain) || product.images[0];
   const photoUrl = getImageUrl(mainImage?.imagePath, apiUrl);
   const originalPrice = product.originalPrice ?? 0;
@@ -20,27 +21,27 @@ export default function ProductCard({ product, onViewProduct }: ProductCardProps
     : 0;
 
   return (
-    <article className="group relative flex h-full min-w-0 flex-col rounded-2xl border border-[#e7dbe9] bg-white p-2 text-start shadow-sm transition-colors hover:border-[#a77bb4] focus-within:border-[#a77bb4] sm:p-3">
-      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-xl bg-[#f4e8f6]">
+    <article className="group relative flex h-full min-w-0 flex-col rounded-2xl border border-[#ece1ee] bg-white p-2 text-start shadow-soft transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-[#c9abd3] hover:shadow-lift focus-within:border-[#a77bb4] sm:p-2.5">
+      <div className="relative grid aspect-square place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-[#f8eefb] to-[#efdcf3]">
         <CakeSlice size={34} strokeWidth={1.4} className="text-[#7c518d]" aria-hidden="true" />
         {photoUrl && (
           <img
             key={photoUrl}
             src={photoUrl}
             alt={product.name}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             loading="lazy"
             decoding="async"
             onError={event => { event.currentTarget.hidden = true; }}
           />
         )}
         {discount > 0 && (
-          <span className="absolute end-2 top-2 rounded-lg bg-[#ffd199] px-2.5 py-1 text-sm font-bold text-[#382040]">
+          <span className="absolute end-2 top-2 rounded-full bg-gradient-to-l from-[#f6bd76] to-[#ffd199] px-2.5 py-1 text-xs font-extrabold text-[#382040] shadow-md sm:text-sm">
             خصم {formatPrice.format(discount)}٪
           </span>
         )}
         {!product.inStock && (
-          <span className="absolute bottom-2 start-2 rounded-lg bg-[#382040] px-2.5 py-1 text-sm font-bold text-white">
+          <span className="absolute bottom-2 start-2 rounded-full bg-[#382040]/85 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-sm sm:text-sm">
             غير متوفر حالياً
           </span>
         )}
@@ -64,10 +65,11 @@ export default function ProductCard({ product, onViewProduct }: ProductCardProps
           <button
             type="button"
             aria-label={`عرض تفاصيل ${product.name}`}
-            className="mt-2 min-h-11 w-full rounded-lg bg-[#f1e5f5] px-2 text-sm font-bold text-[#522365] transition-colors after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[#633275] group-hover:bg-[#e8d4ef]"
+            className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#f1e5f5] px-2 text-sm font-bold text-[#522365] transition-colors duration-300 after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[#633275] group-hover:bg-[#522365] group-hover:text-white"
             onClick={() => onViewProduct(product)}
           >
             عرض التفاصيل
+            <ArrowLeft size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1" />
           </button>
         </div>
       </div>
@@ -75,3 +77,4 @@ export default function ProductCard({ product, onViewProduct }: ProductCardProps
   );
 }
 
+export default memo(ProductCard);

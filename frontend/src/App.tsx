@@ -1,6 +1,6 @@
 // src/App.tsx
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate, Outlet } from 'react-router-dom';
 import { AppProvider } from './contexts/AppContext';
 import { AuthProvider } from './contexts/AuthContext';
@@ -17,35 +17,57 @@ import { isFacebookOrInstagramInAppBrowser, openInExternalBrowser } from './util
 // ✅ PWA Install Prompt
 import InstallPrompt from './components/InstallPrompt';
 
-// Public Pages
+// Home is eager (landing page); every other page is split into its own chunk
 import HomePage from './pages/HomePage';
-import ProductPage from './pages/ProductPage';
-import CartPage from './pages/CartPage';
-import CheckoutPage from './pages/CheckoutPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import PasswordRecoveryPage from './pages/PasswordRecoveryPage';
-import MenuPage from './pages/MenuPage';
-import InstantPage from './pages/InstantPage';
-import NotFoundPage from './pages/NotFoundPage';
-import MyOrders from './pages/MyOrders';
-import OrderDetails from './pages/OrderDetails';
+
+const ProductPage = lazy(() => import('./pages/ProductPage'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const PasswordRecoveryPage = lazy(() => import('./pages/PasswordRecoveryPage'));
+const MenuPage = lazy(() => import('./pages/MenuPage'));
+const InstantPage = lazy(() => import('./pages/InstantPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const MyOrders = lazy(() => import('./pages/MyOrders'));
+const OrderDetails = lazy(() => import('./pages/OrderDetails'));
+const CompleteProfile = lazy(() => import('./pages/CompleteProfile'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const CustomOrders = lazy(() => import('./pages/CustomOrders'));
+const MyCustomOrders = lazy(() => import('./pages/MyCustomOrders'));
+const BreakfastBoxesPage = lazy(() => import('./pages/BreakfastBoxesPage'));
 
 // Admin Pages
-import AdminPage from './pages/admin/AdminPage';
-import ProductsManagement from './pages/admin/ProductsManagement';
-import AdminOrdersPage from './pages/admin/AdminOrdersPage';
-import CustomersManagement from './pages/admin/CustomersManagement';
-import DiscountCodesManagement from './pages/admin/DiscountCodesManagement';
-import ShippingManagement from './pages/admin/ShippingManagement';
-import OrderNotifications from './pages/admin/OrderNotifications';
-import CustomOrderNotifications from './pages/admin/CustomOrderNotifications';
-import CompleteProfile from './pages/CompleteProfile';
-import ProfilePage from './pages/ProfilePage';
-import CustomOrders from './pages/CustomOrders';
-import CakeConfigurationManagement from './pages/admin/CakeConfigurationManagement';
-import MyCustomOrders from './pages/MyCustomOrders';
-import BreakfastBoxesPage from './pages/BreakfastBoxesPage';
+const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
+const ProductsManagement = lazy(() => import('./pages/admin/ProductsManagement'));
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'));
+const CustomersManagement = lazy(() => import('./pages/admin/CustomersManagement'));
+const DiscountCodesManagement = lazy(() => import('./pages/admin/DiscountCodesManagement'));
+const ShippingManagement = lazy(() => import('./pages/admin/ShippingManagement'));
+const OrderNotifications = lazy(() => import('./pages/admin/OrderNotifications'));
+const CustomOrderNotifications = lazy(() => import('./pages/admin/CustomOrderNotifications'));
+const CakeConfigurationManagement = lazy(() => import('./pages/admin/CakeConfigurationManagement'));
+
+// Warm up the most visited pages once the browser is idle
+function prefetchCommonPages() {
+  const run = () => {
+    import('./pages/MenuPage');
+    import('./pages/ProductPage');
+    import('./pages/CartPage');
+  };
+  const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+  if (idle) idle(run);
+  else setTimeout(run, 2000);
+}
+
+function PageLoader() {
+  return (
+    <div className="page-loader" role="status" aria-live="polite">
+      <span className="page-loader-ring" aria-hidden="true" />
+      <span className="sr-only">جاري التحميل…</span>
+    </div>
+  );
+}
 
 // ===== Bottom Nav Helper =====
 function useNavPageId() {
@@ -96,7 +118,9 @@ function PublicLayout() {
     <div className="min-h-screen bg-gray-50 flex flex-col w-full overflow-x-hidden" dir="rtl">
       <Header />
       <main className="flex-grow">
-        <Outlet />
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
       <BottomNav currentPage={currentPage} onNavigate={handleNavigate} />
@@ -108,7 +132,9 @@ function PublicLayout() {
 function AdminLayout() {
   return (
     <div className="min-h-screen bg-gray-50" dir="rtl">
-      <Outlet />
+      <Suspense fallback={<PageLoader />}>
+        <Outlet />
+      </Suspense>
     </div>
   );
 }
@@ -121,6 +147,7 @@ function AppContent() {
     if (isFacebookOrInstagramInAppBrowser()) {
       setShowInAppBanner(true);
     }
+    prefetchCommonPages();
   }, []);
 
   return (
@@ -211,7 +238,7 @@ function AppContent() {
           </Route>
         </Routes>
 
-        <ToastContainer />
+        <ToastContainer position="top-center" rtl autoClose={3000} newestOnTop theme="light" />
       </div>
     </Router>
   );

@@ -1,6 +1,2 @@
-/** @type {import('tailwindcss').Config} */
-export default {
-  content: ['./frontend/index.html', './frontend/src/**/*.{js,ts,jsx,tsx}'],
-  theme: { extend: {} },
-  plugins: [],
-};
+// The real config lives next to the frontend; this re-export keeps editor tooling working from the repo root.
+export { default } from './frontend/tailwind.config.js';
