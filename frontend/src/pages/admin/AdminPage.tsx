@@ -1,6 +1,6 @@
 // src/pages/admin/AdminPage.tsx
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ArrowRight, Package, Users, ShoppingCart, LogOut, Tag, Truck, Menu, X, Bell, Sparkles } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -176,7 +176,9 @@ const AdminPage: React.FC = () => {
           {/* Main Content */}
           <div className="min-w-0 lg:col-span-3">
             <div className="bg-white rounded-2xl shadow-xl p-4 sm:p-6 border border-purple-100">
-              <Outlet />
+              <Suspense fallback={<div className="page-loader" role="status"><span className="page-loader-ring" aria-hidden="true" /></div>}>
+                <Outlet />
+              </Suspense>
             </div>
           </div>
         </div>

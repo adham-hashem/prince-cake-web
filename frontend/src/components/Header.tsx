@@ -130,34 +130,39 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#eadddf] bg-[#fffaf7]">
+    <header className="sticky top-0 z-50 border-b border-[#eadddf]/80 bg-[#fffaf7]/85 shadow-[0_8px_24px_-20px_rgba(48,22,62,.35)] backdrop-blur-lg supports-[backdrop-filter]:bg-[#fffaf7]/75">
       <div className="mx-auto max-w-7xl px-4 py-2.5 sm:px-8">
         {/* الصف العلوي */}
         <div className="flex items-center justify-between gap-3">
           {/* اللوجو + الاسم */}
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2.5"
+            className="group flex shrink-0 items-center gap-2.5"
           >
             <img
               src="/logoooo.jpeg"
               alt=""
-              className="h-11 w-11 rounded-xl object-cover"
+              width={44}
+              height={44}
+              className="h-11 w-11 rounded-xl object-cover ring-2 ring-[#ffd199]/60 transition-transform duration-300 group-hover:scale-105"
             />
-            <span className="text-lg font-extrabold text-[#30163e]">برنس كيك</span>
+            <span className="leading-tight">
+              <span className="block text-lg font-extrabold text-[#30163e]">برنس كيك</span>
+              <span className="hidden text-[11px] font-semibold text-[#a0663a] sm:block">برنس الكيك في مصر 👑</span>
+            </span>
           </Link>
 
           {/* يمين: بحث + حساب + سلة + منيو موبايل */}
           <div className="flex items-center gap-3">
             {/* البحث ديسكتوب */}
             <div className="hidden md:flex items-center flex-1 max-w-md mx-4">
-              <div className="flex w-full items-center gap-2 rounded-xl border border-[#eadddf] bg-white px-3 py-2 focus-within:border-[#a77bb4]">
+              <div className="flex w-full items-center gap-2 rounded-full border border-[#eadddf] bg-white px-4 py-2 transition-shadow focus-within:border-[#a77bb4] focus-within:shadow-[0_0_0_4px_rgba(124,81,141,.12)]">
                 <input
                   type="text"
                   placeholder="ابحث بكود الكيك..."
                   value={searchCode}
                   onChange={(e) => setSearchCode(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                   aria-label="ابحث بكود الكيك"
                   className="min-w-0 flex-1 bg-transparent text-right outline-none"
                   dir="rtl"
@@ -165,7 +170,7 @@ const Header: React.FC = () => {
                 />
                 <button
                   onClick={handleSearch}
-                  className="text-gray-500 hover:text-pink-600 transition-colors"
+                  className="text-[#7c518d] transition-colors hover:text-[#522365]"
                   disabled={isLoading}
                   aria-label="بحث"
                 >
@@ -251,12 +256,12 @@ const Header: React.FC = () => {
             {/* زر السلة */}
             <button
               onClick={() => navigate('/cart')}
-              className="relative p-2 rounded-full hover:bg-purple-50 transition-colors"
+              className="relative grid h-11 w-11 place-items-center rounded-full bg-[#f3e6f7] text-[#522365] transition-all hover:bg-[#522365] hover:text-white active:scale-95"
               aria-label="السلة"
             >
-              <ShoppingCart className="h-6 w-6 text-purple-700" />
+              <ShoppingCart className="h-5 w-5" />
               {cartItemsCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-pink-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">
+                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#c2407e] px-1 text-xs font-bold text-white ring-2 ring-[#fffaf7]">
                   {cartItemsCount}
                 </span>
               )}
@@ -265,15 +270,15 @@ const Header: React.FC = () => {
             {/* منيو موبايل */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 rounded-full hover:bg-purple-50 transition-colors"
+              className="grid h-11 w-11 place-items-center rounded-full text-[#522365] transition-colors hover:bg-[#f3e6f7] md:hidden"
               aria-label="القائمة"
               aria-expanded={isMenuOpen}
               aria-controls="store-mobile-menu"
             >
               {isMenuOpen ? (
-                <X className="h-6 w-6 text-purple-700" />
+                <X className="h-6 w-6" />
               ) : (
-                <MenuIcon className="h-6 w-6 text-purple-700" />
+                <MenuIcon className="h-6 w-6" />
               )}
             </button>
           </div>
@@ -285,10 +290,10 @@ const Header: React.FC = () => {
               key={item.path}
               to={item.path}
               aria-current={currentPage === item.path ? 'page' : undefined}
-              className={`rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
                 currentPage === item.path
-                  ? 'bg-[#efe1f2] text-[#522365]'
-                  : 'text-[#54395e] hover:bg-[#f5eaf6]'
+                  ? 'bg-[#522365] text-white shadow-sm'
+                  : 'text-[#54395e] hover:bg-[#f3e6f7] hover:text-[#522365]'
               }`}
             >
               {item.label}
@@ -346,16 +351,16 @@ const Header: React.FC = () => {
 
         {/* منيو موبايل تحت الهيدر */}
         {isMenuOpen && (
-          <div id="store-mobile-menu" className="mt-4 max-h-[70dvh] overflow-y-auto border-t border-[#eadddf] pb-2 pt-4 md:hidden">
+          <div id="store-mobile-menu" className="mt-3 max-h-[70dvh] animate-fade-up overflow-y-auto border-t border-[#eadddf] pb-2 pt-4 md:hidden">
             {/* بحث موبايل */}
             <div className="mb-4">
-              <div className="flex items-center space-x-reverse space-x-2 bg-gray-100 rounded-lg px-3 py-2">
+              <div className="flex items-center gap-2 rounded-full border border-[#eadddf] bg-white px-4 py-2.5 focus-within:border-[#a77bb4]">
                 <input
                   type="text"
                   placeholder="ابحث بكود الكيك..."
                   value={searchCode}
                   onChange={(e) => setSearchCode(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                   className="bg-transparent outline-none text-right flex-1"
                   dir="rtl"
                   disabled={isLoading}
@@ -378,10 +383,10 @@ const Header: React.FC = () => {
                   key={item.path}
                   to={item.path}
                   onClick={() => setIsMenuOpen(false)}
-                  className={`block w-full text-right px-4 py-2 rounded-lg font-medium transition-colors ${
+                  className={`block w-full rounded-xl px-4 py-2.5 text-right font-semibold transition-colors ${
                     currentPage === item.path
-                      ? 'bg-purple-100 text-purple-700'
-                      : 'text-gray-700 hover:bg-purple-50'
+                      ? 'bg-[#efe1f2] text-[#522365]'
+                      : 'text-[#54395e] hover:bg-[#f5eaf6]'
                   }`}
                 >
                   {item.label}
