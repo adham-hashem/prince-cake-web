@@ -297,11 +297,11 @@ const MenuPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-50 via-pink-50 to-white py-8">
+    <div className="min-h-screen bg-gradient-to-b from-purple-50 via-pink-50/60 to-[#fdf9f5] py-8">
       <div className="container mx-auto px-4">
         <Link
           to="/"
-          className="flex items-center space-x-reverse space-x-2 text-gray-600 hover:text-pink-600 mb-6 transition-colors"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-gray-600 transition-colors hover:text-purple-700"
         >
           <ArrowRight size={20} />
           <span>العودة للرئيسية</span>
@@ -309,12 +309,15 @@ const MenuPage: React.FC = () => {
 
         {/* Header like cake section */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 mb-4">
-            <Sparkles className="h-8 w-8 text-amber-500" />
-            <Cake className="h-10 w-10 text-purple-600" />
-            <Sparkles className="h-8 w-8 text-pink-500" />
+          <div className="mb-4 inline-flex items-center gap-2">
+            <Sparkles className="h-6 w-6 text-pink-400" />
+            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-purple-100 to-purple-200 text-purple-700 shadow-soft">
+              <Cake className="h-8 w-8" />
+            </span>
+            <Sparkles className="h-6 w-6 text-pink-400" />
           </div>
-          <h1 className="text-3xl font-bold text-purple-900 mb-3">
+          <p className="mb-1 text-xs font-extrabold text-pink-600">المنيو</p>
+          <h1 className="mb-3 text-3xl font-black text-purple-900 sm:text-4xl">
             تورتات برنس كيك
           </h1>
           <p className="text-gray-600 max-w-2xl mx-auto">
@@ -365,7 +368,7 @@ const MenuPage: React.FC = () => {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
               {products.map((product) => (
                 <ProductCard
                   key={product.id}

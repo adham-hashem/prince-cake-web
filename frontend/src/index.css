@@ -18,6 +18,25 @@
     @apply bg-cream font-sans text-plum-900;
   }
 
+  /* One look for form fields on every page; Tailwind ring/border utilities on a field still win */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  select,
+  textarea {
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+  select:focus,
+  textarea:focus {
+    border-color: #a77bb4;
+    box-shadow: 0 0 0 4px rgba(124, 81, 141, .12);
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: #633275;
+  }
+
   ::selection {
     background: #ffd199;
     color: #30163e;
