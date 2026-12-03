@@ -10,6 +10,20 @@ export default {
         sans: ['Cairo', 'Segoe UI', 'Tahoma', 'system-ui', 'sans-serif'],
       },
       colors: {
+        // The default purple/pink/gray palettes are remapped to the storefront brand so every
+        // page that uses them (cart, checkout, login, orders, admin...) matches the home page.
+        purple: {
+          50: '#faf5fb', 100: '#f3e6f7', 200: '#e8d4ef', 300: '#c9abd3', 400: '#a37bb2',
+          500: '#7c518d', 600: '#633275', 700: '#522365', 800: '#3d1a4b', 900: '#30163e', 950: '#291334',
+        },
+        pink: {
+          50: '#fdf6ee', 100: '#faecdf', 200: '#f6dcc0', 300: '#f2c797', 400: '#eaa95c',
+          500: '#d9954a', 600: '#b9742f', 700: '#915823', 800: '#6f431c', 900: '#4f3016', 950: '#2e1b0c',
+        },
+        gray: {
+          50: '#fbf8f5', 100: '#f4eff0', 200: '#e8dfe3', 300: '#d6cbd1', 400: '#a899ae',
+          500: '#7d6a85', 600: '#625069', 700: '#4a3a52', 800: '#34253c', 900: '#231529', 950: '#170c1c',
+        },
         plum: {
           50: '#faf5fb',
           100: '#f3e6f7',
