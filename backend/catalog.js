@@ -1,6 +1,6 @@
 import { actor, body, bool, cleanData, clients, field, getOne, HttpError, json, list, number, page, pagination, positive, unwrap, uploadImage, view } from './lib.js';
 
-const productFields = ['name', 'code', 'description', 'price', 'originalPrice', 'category', 'type', 'season', 'isFeatured', 'isAvailable', 'isHidden', 'isInstant', 'isBreakfast', 'rating', 'salesCount'];
+const productFields = ['name', 'code', 'description', 'price', 'originalPrice', 'category', 'type', 'season', 'isFeatured', 'isAvailable', 'isHidden', 'isInstant', 'isBreakfast', 'rating', 'salesCount', 'priority'];
 
 function productRow(input, prior = {}) {
   const data = { ...prior, ...cleanData(input, productFields) };
@@ -10,6 +10,7 @@ function productRow(input, prior = {}) {
   for (const key of ['isFeatured', 'isAvailable', 'isHidden', 'isInstant', 'isBreakfast']) data[key] = bool(data[key], key === 'isAvailable');
   data.rating = number(data.rating);
   data.salesCount = number(data.salesCount);
+  data.priority = data.priority === '' || data.priority == null ? null : Math.trunc(number(data.priority));
   return { code: String(data.code).trim(), name: String(data.name).trim(), price: data.price, is_hidden: data.isHidden, is_available: data.isAvailable, is_instant: data.isInstant, is_breakfast: data.isBreakfast, data };
 }
 
@@ -34,8 +35,11 @@ export async function products(request, parts, url) {
     if (second === 'instant') query = query.eq('is_instant', true);
     if (second === 'breakfast') query = query.eq('is_breakfast', true);
     const { from, pageSize } = pagination(url);
-    const result = await query.range(from, from + pageSize - 1);
-    return json(page((unwrap(result) || []).map(view), result.count || 0, url));
+    // Lower priority number shows first; equal or missing priorities fall back to newest first.
+    const result = await query.range(0, 999);
+    const rank = row => (Number.isFinite(row.data?.priority) && row.data.priority !== null ? row.data.priority : Number.MAX_SAFE_INTEGER);
+    const sorted = (unwrap(result) || []).slice().sort((a, b) => rank(a) - rank(b) || new Date(b.created_at) - new Date(a.created_at));
+    return json(page(sorted.slice(from, from + pageSize).map(view), sorted.length, url));
   }
   if (method === 'GET' && second) {
     const row = second === 'code'

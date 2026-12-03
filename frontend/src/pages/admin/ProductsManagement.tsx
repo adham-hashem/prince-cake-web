@@ -29,6 +29,7 @@ interface Product {
   rating?: number;
   salesCount?: number;
   sizes?: string[];
+  priority?: number | null;
   sizeOptions?: { name: string; price: number }[];
 }
 
@@ -57,6 +58,7 @@ const ProductsManagement: React.FC = () => {
     name: '',
     price: '',
     originalPrice: '',
+    priority: '',
     description: '',
     sizes: [''],
     sizeOptions: [] as { name: string; price: string }[],
@@ -218,6 +220,7 @@ const ProductsManagement: React.FC = () => {
       formData.append('isInstant', newProduct.isInstant.toString());
       formData.append('isBreakfast', newProduct.isBreakfast.toString());
       formData.append('isFeatured', newProduct.isFeatured.toString());
+      formData.append('priority', newProduct.priority.toString().trim());
       formData.append('type', newProduct.type.toString());
 
       // Send empty string if category is empty
@@ -326,6 +329,7 @@ const ProductsManagement: React.FC = () => {
       formData.append('isInstant', newProduct.isInstant.toString());
       formData.append('isBreakfast', newProduct.isBreakfast.toString());
       formData.append('isFeatured', newProduct.isFeatured.toString());
+      formData.append('priority', newProduct.priority.toString().trim());
       formData.append('type', newProduct.type.toString());
 
       // Send empty string if category is empty
@@ -441,6 +445,7 @@ const ProductsManagement: React.FC = () => {
       name: '',
       price: '',
       originalPrice: '',
+      priority: '',
       description: '',
       sizes: [''],
       sizeOptions: [] as { name: string; price: string }[],
@@ -465,6 +470,7 @@ const ProductsManagement: React.FC = () => {
       name: product.name,
       price: product.price.toString(),
       originalPrice: product.originalPrice?.toString() || '',
+      priority: product.priority != null ? String(product.priority) : '',
       description: product.description,
       images: product.images.map(img => img.imagePath),
       sizes: [''],
@@ -841,6 +847,20 @@ const ProductsManagement: React.FC = () => {
                                   dir="rtl"
                                 />
                               </div>
+                            </div>
+
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 mb-2">الأولوية في الترتيب</label>
+                              <input
+                                type="number"
+                                min={0}
+                                placeholder="مثال: 1 (الأصغر يظهر أولاً، فارغ = في الآخر)"
+                                value={newProduct.priority}
+                                onChange={(e) => setNewProduct(prev => ({ ...prev, priority: e.target.value }))}
+                                className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-right"
+                                dir="rtl"
+                              />
+                              <p className="mt-1 text-xs text-gray-500">أكتر من منتج ممكن ياخدوا نفس الرقم، ويترتبوا بينهم بالأحدث أولاً.</p>
                             </div>
 
                             {/* Sizes with their own price */}
