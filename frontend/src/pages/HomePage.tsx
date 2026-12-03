@@ -124,17 +124,13 @@ export default function HomePage() {
           </div>
           <figure className="cake-hero-photo cake-reveal cake-reveal-late">
             <img
-              src="/الصورة_الرئسية_.jpeg"
-              alt="تورتة برنس كيك المغطاة بالفراولة"
-              width={960}
-              height={1280}
+              src="/logo-hero.webp"
+              alt="لوجو برنس كيك"
+              width={1080}
+              height={703}
               fetchPriority="high"
               decoding="async"
             />
-            <figcaption className="cake-hero-badge">
-              <span aria-hidden="true">👑</span>
-              <span><strong>برنس الكيك</strong> في مصر</span>
-            </figcaption>
           </figure>
         </div>
       </section>
