@@ -29,7 +29,8 @@ export async function authRoutes(request, parts) {
     const email = String(field(data, 'email', '')).trim();
     const password = String(field(data, 'password', ''));
     if (!email.includes('@') || password.length < 6) throw new HttpError(400, 'Valid email and password of at least 6 characters required.');
-    const result = await auth.auth.signUp({ email, password, options: { data: { full_name: field(data, 'fullName', ''),
+    const origin = new URL(request.url).origin;
+    const result = await auth.auth.signUp({ email, password, options: { emailRedirectTo: `${origin}/login`, data: { full_name: field(data, 'fullName', ''),
       phone_number: field(data, 'phoneNumber', ''), address: field(data, 'address', ''), governorate: field(data, 'governorate', '') } } });
     if (result.error) throw new HttpError(400, result.error.message);
     return json({ message: 'Check your email to confirm your account.' }, 201);
