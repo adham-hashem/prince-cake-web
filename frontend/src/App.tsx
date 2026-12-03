@@ -129,6 +129,16 @@ function AdminLayout() {
   );
 }
 
+// Start every page at the top when the route changes
+function ScrollToTop() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname, search]);
+  return null;
+}
+
 function AppContent() {
   // ✅ Show a non-blocking banner for FB/IG in-app browser users
   const [showInAppBanner, setShowInAppBanner] = useState(false);
@@ -142,6 +152,7 @@ function AppContent() {
 
   return (
     <Router>
+      <ScrollToTop />
       {/* ✅ Non-blocking banner for FB/IG in-app browser */}
       {showInAppBanner && (
         <div
