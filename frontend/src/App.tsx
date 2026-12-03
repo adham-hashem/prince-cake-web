@@ -27,7 +27,6 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const PasswordRecoveryPage = lazy(() => import('./pages/PasswordRecoveryPage'));
 const MenuPage = lazy(() => import('./pages/MenuPage'));
-const InstantPage = lazy(() => import('./pages/InstantPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const MyOrders = lazy(() => import('./pages/MyOrders'));
 const OrderDetails = lazy(() => import('./pages/OrderDetails'));
@@ -35,7 +34,6 @@ const CompleteProfile = lazy(() => import('./pages/CompleteProfile'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const CustomOrders = lazy(() => import('./pages/CustomOrders'));
 const MyCustomOrders = lazy(() => import('./pages/MyCustomOrders'));
-const BreakfastBoxesPage = lazy(() => import('./pages/BreakfastBoxesPage'));
 
 // Admin Pages
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
@@ -76,8 +74,6 @@ function useNavPageId() {
   return useMemo(() => {
     if (pathname === '/' || pathname.startsWith('/product')) return 'home';
     if (pathname.startsWith('/menu')) return 'menu';
-    if (pathname.startsWith('/instant')) return 'instant';
-    if (pathname.startsWith('/breakfast')) return 'breakfast';
     if (pathname.startsWith('/custom')) return 'custom';
     if (pathname.startsWith('/cart') || pathname.startsWith('/checkout')) return 'cart';
     return 'home';
@@ -96,12 +92,6 @@ function PublicLayout() {
         break;
       case 'menu':
         navigate('/menu');
-        break;
-      case 'instant':
-        navigate('/instant');
-        break;
-      case 'breakfast':
-        navigate('/breakfast');
         break;
       case 'custom':
         navigate('/custom');
@@ -215,8 +205,10 @@ function AppContent() {
           <Route path="/" element={<PublicLayout />}>
             <Route index element={<HomePage />} />
             <Route path="menu" element={<MenuPage />} />
-            <Route path="instant" element={<InstantPage />} />
-            <Route path="breakfast" element={<BreakfastBoxesPage />} />
+            {/* Instant cakes and breakfast boxes are hidden for now; old links go to the menu.
+                Pages stay in src/pages (InstantPage, BreakfastBoxesPage) to restore later. */}
+            <Route path="instant" element={<Navigate to="/menu" replace />} />
+            <Route path="breakfast" element={<Navigate to="/menu" replace />} />
             <Route path="product/:id" element={<ProductPage />} />
             <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />

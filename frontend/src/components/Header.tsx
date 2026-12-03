@@ -115,8 +115,6 @@ const Header: React.FC = () => {
   const menuItems = [
     { path: '/', label: 'الرئيسية' },
     { path: '/menu', label: 'المنيو' },
-    { path: '/instant', label: 'المتاح فوري' },
-    { path: '/breakfast', label: 'بوكسات الفطار' },
     { path: '/my-orders', label: 'طلباتي' },
     { path: '/custom', label: 'تورت مقاسات خاصة' },
     { path: '/my-custom-orders', label: 'طلباتي الخاصة' },

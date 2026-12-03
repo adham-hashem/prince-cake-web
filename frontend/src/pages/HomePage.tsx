@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Cake, CakeSlice, Coffee, Heart, MapPin, ShoppingBag, Sparkles, Truck, Zap } from 'lucide-react';
+import { ArrowLeft, Cake, CakeSlice, Heart, MapPin, ShoppingBag, Sparkles, Truck } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import ProductCard from '../components/ProductCard';
 import RamadanCountdown from '../components/RamadanCountdown';
@@ -10,8 +10,6 @@ import './home.css';
 const departments = [
   { to: '/menu', label: 'المنيو', description: 'كل التورت والحلويات', icon: CakeSlice },
   { to: '/custom', label: 'تورتة مخصصة', description: 'اختار الحجم والنكهة والتصميم', icon: Cake },
-  { to: '/instant', label: 'المتاح فوري', description: 'تورت جاهزة للطلب', icon: Zap },
-  { to: '/breakfast', label: 'بوكسات الفطار', description: 'اختيارات للفطار والمشاركة', icon: Coffee },
 ];
 
 const highlights = [
