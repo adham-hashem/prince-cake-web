@@ -115,9 +115,7 @@ const Header: React.FC = () => {
   const menuItems = [
     { path: '/', label: 'الرئيسية' },
     { path: '/menu', label: 'المنيو' },
-    { path: '/my-orders', label: 'طلباتي' },
     { path: '/custom', label: 'تورت مقاسات خاصة' },
-    { path: '/my-custom-orders', label: 'طلباتي الخاصة' },
     { path: '/cart', label: 'السلة' },
   ];
 
@@ -209,16 +207,6 @@ const Header: React.FC = () => {
                       >
                         <Settings size={18} />
                         <span className="text-sm">الملف الشخصي</span>
-                      </Link>
-
-                      {/* طلباتي تبقى هنا من غير ما تبان في المنيو الرئيسي */}
-                      <Link
-                        to="/my-orders"
-                        onClick={() => setIsProfileDropdownOpen(false)}
-                        className="flex items-center space-x-reverse space-x-3 px-4 py-3 text-gray-700 hover:bg-gray-50 transition-colors"
-                      >
-                        <ShoppingCart size={18} />
-                        <span className="text-sm">طلباتي</span>
                       </Link>
 
                       {userRole === 'admin' && (
