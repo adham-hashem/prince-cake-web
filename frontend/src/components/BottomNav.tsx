@@ -1,4 +1,4 @@
-import { Home, Menu, Zap, Coffee, Palette, ShoppingCart } from 'lucide-react';
+import { Home, Menu, Palette, ShoppingCart } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 
 interface BottomNavProps {
@@ -13,8 +13,6 @@ export function BottomNav({ currentPage, onNavigate }: BottomNavProps) {
     const navItems = [
         { id: 'home', label: 'الرئيسية', icon: Home },
         { id: 'menu', label: 'منيو', icon: Menu },
-        { id: 'instant', label: 'فورية', icon: Zap },
-        { id: 'breakfast', label: 'فطور', icon: Coffee },
         { id: 'custom', label: 'مخصص', icon: Palette },
         { id: 'cart', label: 'السلة', icon: ShoppingCart },
     ];
@@ -22,7 +20,7 @@ export function BottomNav({ currentPage, onNavigate }: BottomNavProps) {
     return (
         <nav aria-label="التنقل السريع" className="fixed inset-x-0 bottom-0 z-50 border-t border-[#eadddf]/80 bg-[#fffaf7]/90 shadow-[0_-8px_24px_-16px_rgba(48,22,62,.25)] backdrop-blur-lg md:hidden" style={{ paddingBottom: 'max(0.25rem, env(safe-area-inset-bottom))' }}>
             <div className="w-full">
-                <div className="grid grid-cols-6 gap-0 px-1 py-1.5">
+                <div className="grid grid-cols-4 gap-0 px-1 py-1.5">
                     {navItems.map((item) => {
                         const Icon = item.icon;
                         const isActive = currentPage === item.id;

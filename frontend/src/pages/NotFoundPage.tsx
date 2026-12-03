@@ -122,12 +122,6 @@ const NotFoundPage: React.FC = () => {
                 المنيو
               </Link>
               <Link
-                to="/instant"
-                className="px-3 sm:px-4 py-1.5 sm:py-2 bg-green-100 text-green-700 rounded-full text-xs sm:text-sm font-semibold hover:bg-green-200 transition-colors"
-              >
-                المتاح فوري
-              </Link>
-              <Link
                 to="/custom"
                 className="px-3 sm:px-4 py-1.5 sm:py-2 bg-amber-100 text-amber-700 rounded-full text-xs sm:text-sm font-semibold hover:bg-amber-200 transition-colors"
               >
