@@ -53,6 +53,17 @@ export async function products(request, parts, url) {
     if (method === 'PUT' && !previous) throw new HttpError(404, 'Product not found.');
     const row = productRow(input, previous?.data);
     row.data.sizes = Object.entries(input).filter(([key]) => key === 'sizes' || /^sizes\[\d+\]$/.test(key)).flatMap(([, v]) => [].concat(v)).filter(Boolean);
+    if (input.sizeOptions !== undefined) {
+      let parsed = [];
+      try { parsed = JSON.parse(String(input.sizeOptions) || '[]'); } catch { throw new HttpError(400, 'Invalid size options.'); }
+      const options = (Array.isArray(parsed) ? parsed : []).map(o => ({ name: String(o?.name || '').trim(), price: Number(o?.price) }))
+        .filter(o => o.name && Number.isFinite(o.price) && o.price > 0).slice(0, 30);
+      row.data.sizeOptions = options;
+      if (options.length) {
+        row.data.sizes = options.map(o => o.name);
+        row.data.price = row.price = Math.min(...options.map(o => o.price));
+      }
+    }
     row.data.colors = Object.entries(input).filter(([key]) => key === 'colors' || /^colors\[\d+\]$/.test(key)).flatMap(([, v]) => [].concat(v)).filter(Boolean);
     row.data.images = await productMedia(input, previous?.data?.images || []);
     if (method === 'POST') {

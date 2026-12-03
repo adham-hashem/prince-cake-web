@@ -30,6 +30,7 @@ interface Product {
   isAvailable: boolean;
   season: number;
   sizes: string[];
+  sizeOptions?: { name: string; price: number }[];
   colors: string[];
   images: { imagePath: string; id: string; isMain: boolean }[];
   rowVersion: string;
@@ -53,6 +54,7 @@ const ProductPage: React.FC = () => {
   const [addedToCart, setAddedToCart] = useState(false);
 
   const [selectedSize, setSelectedSize] = useState('');
+  const hasSizePrices = !!product?.sizeOptions?.length;
   const [selectedColor, setSelectedColor] = useState('');
   const [quantity, setQuantity] = useState(1);
 
@@ -138,7 +140,7 @@ const ProductPage: React.FC = () => {
 
   useEffect(() => {
     if (product) {
-      setSelectedSize(product.sizes[0] || '');
+      setSelectedSize(product.sizeOptions?.[0]?.name || product.sizes[0] || '');
       setSelectedColor(product.colors[0] || '');
     }
   }, [product]);
@@ -205,6 +207,9 @@ const ProductPage: React.FC = () => {
     }
   };
 
+  const currentPrice =
+    product?.sizeOptions?.find(o => o.name === selectedSize)?.price ?? product?.price ?? 0;
+
   const handleAddToCart = async () => {
     if (
       !product ||
@@ -225,7 +230,7 @@ const ProductPage: React.FC = () => {
           type: 'ADD_TO_CART',
           payload: {
             id: `temp-${Date.now()}`,
-            product,
+            product: { ...product, price: currentPrice },
             quantity,
             size: selectedSize,
             color: selectedColor
@@ -258,7 +263,7 @@ const ProductPage: React.FC = () => {
         type: 'ADD_TO_CART',
         payload: {
           id: `temp-${Date.now()}`,
-          product,
+          product: { ...product, price: currentPrice },
           quantity,
           size: selectedSize,
           color: selectedColor
@@ -421,7 +426,7 @@ const ProductPage: React.FC = () => {
                 />
 
                 {/* Discount Badge */}
-                {product.originalPrice && (
+                {product.originalPrice && !hasSizePrices && (
                   <div className="absolute top-3 sm:top-4 right-3 sm:right-4 bg-red-500 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold text-xs sm:text-sm shadow-lg">
                     خصم{' '}
                     {Math.round(
@@ -531,16 +536,44 @@ const ProductPage: React.FC = () => {
               <div className="bg-purple-50 rounded-xl sm:rounded-2xl p-3 sm:p-4 border-2 border-purple-200">
                 <div className="flex items-baseline gap-2 sm:gap-3">
                   <span className="text-2xl sm:text-3xl lg:text-4xl font-black text-purple-700">
-                    {product.price.toFixed(2)}
+                    {currentPrice.toFixed(2)}
                   </span>
                   <span className="text-lg sm:text-xl text-purple-700 font-bold">جنيه</span>
-                  {product.originalPrice && (
+                  {product.originalPrice && !hasSizePrices && (
                     <span className="text-base sm:text-lg lg:text-xl text-gray-400 line-through font-medium">
                       {product.originalPrice.toFixed(2)} جنيه
                     </span>
                   )}
                 </div>
               </div>
+
+              {/* Size selector (each size has its own price) */}
+              {product.sizes.length > 0 && (
+                <div className="bg-gray-50 rounded-xl sm:rounded-2xl p-3 sm:p-4">
+                  <h3 className="font-bold text-purple-900 text-base sm:text-lg mb-3">المقاس</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {product.sizes.map(size => {
+                      const option = product.sizeOptions?.find(o => o.name === size);
+                      const active = selectedSize === size;
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => setSelectedSize(size)}
+                          disabled={isPurchaseDisabled}
+                          aria-pressed={active}
+                          className={`rounded-xl border-2 px-4 py-2 text-sm font-bold transition-all disabled:opacity-50 ${active
+                            ? 'border-purple-600 bg-purple-600 text-white shadow-md'
+                            : 'border-purple-200 bg-white text-purple-700 hover:border-purple-400'}`}
+                        >
+                          {size}
+                          {option && <span className="mr-2 text-xs font-semibold opacity-90">{option.price.toFixed(0)} جنيه</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Quantity Selector */}
               <div className="flex justify-between items-center bg-gray-50 rounded-xl sm:rounded-2xl p-3 sm:p-4">
