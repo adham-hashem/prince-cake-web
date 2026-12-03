@@ -28,6 +28,8 @@ interface Product {
   isFeatured?: boolean;
   rating?: number;
   salesCount?: number;
+  sizes?: string[];
+  sizeOptions?: { name: string; price: number }[];
 }
 
 interface PaginatedResponse {
@@ -57,6 +59,7 @@ const ProductsManagement: React.FC = () => {
     originalPrice: '',
     description: '',
     sizes: [''],
+    sizeOptions: [] as { name: string; price: string }[],
     colors: [''],
     category: '',
     images: [''],
@@ -174,11 +177,26 @@ const ProductsManagement: React.FC = () => {
     );
   };
 
+  const cleanSizeOptions = () =>
+    newProduct.sizeOptions
+      .map(o => ({ name: o.name.trim(), price: Number(o.price) }))
+      .filter(o => o.name && Number.isFinite(o.price) && o.price > 0);
+  const hasSizePrices = () => cleanSizeOptions().length > 0;
+  const appendSizeOptions = (formData: FormData) => {
+    formData.append('sizeOptions', JSON.stringify(cleanSizeOptions()));
+  };
+  const addSizeOption = () =>
+    setNewProduct(prev => ({ ...prev, sizeOptions: [...prev.sizeOptions, { name: '', price: '' }] }));
+  const updateSizeOption = (index: number, key: 'name' | 'price', value: string) =>
+    setNewProduct(prev => ({ ...prev, sizeOptions: prev.sizeOptions.map((o, i) => i === index ? { ...o, [key]: value } : o) }));
+  const removeSizeOption = (index: number) =>
+    setNewProduct(prev => ({ ...prev, sizeOptions: prev.sizeOptions.filter((_, i) => i !== index) }));
+
   const handleAddProduct = async () => {
     if (isLoading) return;
     if (!validateToken()) return;
 
-    if (!newProduct.code || !newProduct.name || !newProduct.price) {
+    if (!newProduct.code || !newProduct.name || (!newProduct.price && !hasSizePrices())) {
       alert('يرجى ملء جميع الحقول المطلوبة');
       return;
     }
@@ -193,7 +211,7 @@ const ProductsManagement: React.FC = () => {
       const formData = new FormData();
       formData.append('name', newProduct.name);
       formData.append('code', newProduct.code);
-      formData.append('price', newProduct.price);
+      formData.append('price', newProduct.price || String(Math.min(...cleanSizeOptions().map(o => o.price))));
       formData.append('description', newProduct.description || '');
       formData.append('isHidden', newProduct.isHidden.toString());
       formData.append('isAvailable', newProduct.isAvailable.toString());
@@ -215,6 +233,7 @@ const ProductsManagement: React.FC = () => {
       } else {
         formData.append('sizes', '');
       }
+      appendSizeOptions(formData);
 
       // Only append non-empty colors or send empty string
       const validColors = newProduct.colors.filter(color => color.trim() !== '');
@@ -290,7 +309,7 @@ const ProductsManagement: React.FC = () => {
     if (isLoading || !editingProduct) return;
     if (!validateToken()) return;
 
-    if (!newProduct.code || !newProduct.name || !newProduct.price) {
+    if (!newProduct.code || !newProduct.name || (!newProduct.price && !hasSizePrices())) {
       alert('يرجى ملء جميع الحقول المطلوبة');
       return;
     }
@@ -300,7 +319,7 @@ const ProductsManagement: React.FC = () => {
       const formData = new FormData();
       formData.append('name', newProduct.name.trim());
       formData.append('code', newProduct.code.trim());
-      formData.append('price', newProduct.price.toString());
+      formData.append('price', (newProduct.price || String(Math.min(...cleanSizeOptions().map(o => o.price)))).toString());
       formData.append('description', newProduct.description?.trim() || '');
       formData.append('isHidden', newProduct.isHidden.toString());
       formData.append('isAvailable', newProduct.isAvailable.toString());
@@ -328,6 +347,7 @@ const ProductsManagement: React.FC = () => {
       } else {
         formData.append('sizes', '');
       }
+      appendSizeOptions(formData);
 
       // Add colors array - only non-empty values or empty string
       const validColors = newProduct.colors.filter(color => color.trim() !== '');
@@ -423,6 +443,7 @@ const ProductsManagement: React.FC = () => {
       originalPrice: '',
       description: '',
       sizes: [''],
+      sizeOptions: [] as { name: string; price: string }[],
       colors: [''],
       category: '',
       images: [''],
@@ -447,6 +468,9 @@ const ProductsManagement: React.FC = () => {
       description: product.description,
       images: product.images.map(img => img.imagePath),
       sizes: [''],
+      sizeOptions: (product.sizeOptions?.length
+        ? product.sizeOptions.map(o => ({ name: o.name, price: String(o.price) }))
+        : (product.sizes || []).map(name => ({ name, price: '' }))) as { name: string; price: string }[],
       colors: [''],
       category: '',
       isHidden: product.isHidden,
@@ -798,7 +822,7 @@ const ProductsManagement: React.FC = () => {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">السعر *</label>
+                                <label className="block text-sm font-medium text-gray-700 mb-2">السعر * <span className="text-xs text-gray-400">(غير مطلوب لو حددت أسعار المقاسات)</span></label>
                                 <input
                                   type="number"
                                   value={newProduct.price}
@@ -816,6 +840,44 @@ const ProductsManagement: React.FC = () => {
                                   className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent text-right"
                                   dir="rtl"
                                 />
+                              </div>
+                            </div>
+
+                            {/* Sizes with their own price */}
+                            <div className="rounded-lg border border-gray-200 p-3">
+                              <div className="mb-2 flex items-center justify-between">
+                                <label className="text-sm font-medium text-gray-700">المقاسات وأسعارها (اختياري)</label>
+                                <button type="button" onClick={addSizeOption} className="flex items-center gap-1 rounded-lg bg-purple-50 px-3 py-1.5 text-sm font-medium text-purple-700 hover:bg-purple-100">
+                                  <Plus size={16} /> إضافة مقاس
+                                </button>
+                              </div>
+                              {newProduct.sizeOptions.length === 0 && (
+                                <p className="text-xs text-gray-500">لو التورتة ليها أكتر من مقاس، أضف كل مقاس بسعره هنا بدل ما تكرر المنتج. أقل سعر هيظهر كسعر "ابتداءً من".</p>
+                              )}
+                              <div className="space-y-2">
+                                {newProduct.sizeOptions.map((option, index) => (
+                                  <div key={index} className="flex items-center gap-2">
+                                    <input
+                                      type="text"
+                                      placeholder="المقاس (مثال: 20 سم)"
+                                      value={option.name}
+                                      onChange={(e) => updateSizeOption(index, 'name', e.target.value)}
+                                      className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-right"
+                                      dir="rtl"
+                                    />
+                                    <input
+                                      type="number"
+                                      placeholder="السعر"
+                                      value={option.price}
+                                      onChange={(e) => updateSizeOption(index, 'price', e.target.value)}
+                                      className="w-28 rounded-lg border border-gray-300 px-3 py-2 text-right"
+                                      dir="rtl"
+                                    />
+                                    <button type="button" onClick={() => removeSizeOption(index)} className="rounded-lg p-2 text-red-600 hover:bg-red-50" aria-label="حذف المقاس">
+                                      <Trash2 size={16} />
+                                    </button>
+                                  </div>
+                                ))}
                               </div>
                             </div>
 

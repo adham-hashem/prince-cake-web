@@ -38,6 +38,11 @@ function cartView(cart) {
     total: cart.items.reduce((sum, item) => sum + number(item.price) * number(item.quantity), 0) };
 }
 
+function sizePrice(p, size) {
+  const option = (p.data?.sizeOptions || []).find(o => o.name === size);
+  return Number(option ? option.price : p.price);
+}
+
 export async function cartRoutes(request, parts) {
   const user = await actor(request, true, parts[1] === 'all');
   const { db } = clients();
@@ -59,7 +64,7 @@ export async function cartRoutes(request, parts) {
     const quantity = number(field(data, 'quantity', 1));
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) throw new HttpError(400, 'Invalid quantity.');
     const item = { id: crypto.randomUUID(), productId: itemProduct.id, productName: itemProduct.name,
-      quantity, size: field(data, 'size', ''), color: field(data, 'color', ''), price: Number(itemProduct.price), images: itemProduct.data.images || [] };
+      quantity, size: field(data, 'size', ''), color: field(data, 'color', ''), price: sizePrice(itemProduct, field(data, 'size', '')), images: itemProduct.data.images || [] };
     cart.items.push(item);
     await storeCart(cart);
     return json(item, 201);
@@ -109,7 +114,7 @@ export async function orderRoutes(request, parts, url) {
       const quantity = number(field(raw, 'quantity'));
       if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) throw new HttpError(400, 'Invalid quantity.');
       items.push({ id: crypto.randomUUID(), productId: p.id, productName: p.name, productCode: p.code,
-        quantity, priceAtPurchase: Number(p.price), size: field(raw, 'size', ''), color: field(raw, 'color', '') });
+        quantity, priceAtPurchase: sizePrice(p, field(raw, 'size', '')), size: field(raw, 'size', ''), color: field(raw, 'color', '') });
     }
     const fullName = String(field(input, 'fullName', field(input, 'fullname', ''))).trim();
     const phoneNumber = String(field(input, 'phoneNumber', '')).trim();

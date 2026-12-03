@@ -14,6 +14,7 @@ export interface Product {
   createdAt: string; // From API response
   category?: number; // From API response
   sizes: string[];
+  sizeOptions?: { name: string; price: number }[];
   colors: string[];
   images: ProductImage[]; // Updated to match API response
   inStock: boolean; // Required by ProductCard and AppContext

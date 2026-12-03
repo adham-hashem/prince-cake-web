@@ -16,7 +16,8 @@ function ProductCard({ product, onViewProduct }: ProductCardProps) {
   const mainImage = product.images.find(image => image.isMain) || product.images[0];
   const photoUrl = getImageUrl(mainImage?.imagePath, apiUrl);
   const originalPrice = product.originalPrice ?? 0;
-  const discount = originalPrice > product.price
+  const hasSizePrices = (product.sizeOptions?.length ?? 0) > 1;
+  const discount = !hasSizePrices && originalPrice > product.price
     ? Math.round((1 - product.price / originalPrice) * 100)
     : 0;
 
@@ -59,7 +60,7 @@ function ProductCard({ product, onViewProduct }: ProductCardProps) {
         )}
         <div className="mt-auto pt-3">
           <div className="flex flex-wrap items-baseline gap-x-2 text-[#522365]">
-            <span className="text-lg font-extrabold sm:text-xl">{formatPrice.format(product.price)} <span className="text-sm">جنيه</span></span>
+            <span className="text-lg font-extrabold sm:text-xl">{hasSizePrices && <span className="ml-1 text-xs font-semibold">ابتداءً من</span>}{formatPrice.format(product.price)} <span className="text-sm">جنيه</span></span>
             {discount > 0 && <del className="text-sm text-[#725d7a]">{formatPrice.format(originalPrice)}</del>}
           </div>
           <button
