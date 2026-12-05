@@ -126,7 +126,7 @@ export async function customOrderRoutes(request, parts, url) {
     const [notice] = await Promise.all([
       db.from('notifications').insert({ kind: 'custom_order', source_id: created.id,
         data: { customOrderId: created.id, title: 'New custom cake order', body: `${customerName}: ${data.estimatedPrice} EGP`, sentAt: new Date().toISOString(), success: true } }),
-      sendTelegramOrder({ kind: 'custom_order', orderNumber: created.order_number, amount: data.estimatedPrice }),
+      sendTelegramOrder({ kind: 'custom_order', orderNumber: created.order_number, amount: data.estimatedPrice, order: created }),
     ]);
     if (notice.error) console.error('Custom order notification failed:', notice.error);
     return json(customView(created), 201);
