@@ -29,18 +29,76 @@ function telegramTargets() {
   return targets;
 }
 
-export async function sendTelegramOrder({ kind, orderNumber, amount }) {
+const money = value => new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP' }).format(Number(value) || 0);
+const dateText = value => {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'full', timeStyle: typeof value === 'string' && value.length > 10 ? 'short' : undefined });
+};
+const paymentText = method => (Number(method) === 0 ? 'الدفع عند الاستلام' : `طريقة دفع رقم ${method}`);
+
+// Lines that only appear when the value exists, so the message never shows empty fields.
+function lines(entries) {
+  return entries.filter(([, value]) => value !== null && value !== undefined && value !== '').map(([label, value]) => `${label}: ${value}`);
+}
+
+function regularOrderText({ orderNumber, amount, order }) {
+  const d = order?.data || {};
+  const items = (d.items || []).map((item, index) => {
+    const extras = [item.size && `المقاس: ${item.size}`, item.color && `النكهة/اللون: ${item.color}`].filter(Boolean).join(' | ');
+    return [`${index + 1}. ${item.productName}${item.productCode ? ` (${item.productCode})` : ''}`,
+      `   ${item.quantity} × ${money(item.priceAtPurchase)} = ${money(item.quantity * item.priceAtPurchase)}`,
+      extras && `   ${extras}`].filter(Boolean).join('\n');
+  });
+  return [
+    '🛒 طلب عادي جديد',
+    `رقم الطلب: ${orderNumber}`,
+    ...lines([['تاريخ الطلب', dateText(order?.date)], ['نوع العميل', order?.customer_id ? 'مسجّل' : 'زائر (Guest)']]),
+    '',
+    '👤 بيانات العميل',
+    ...lines([['الاسم', d.fullName], ['الهاتف', d.phoneNumber], ['المحافظة', d.governorate], ['العنوان', d.address], ['موعد التسليم', dateText(d.deliveryDate)]]),
+    '',
+    '🍰 المنتجات',
+    ...(items.length ? items : ['—']),
+    '',
+    '💰 الحساب',
+    ...lines([['إجمالي المنتجات', money(d.productsSubtotal ?? amount)],
+      ['كود الخصم', d.discountCodeUsed], ['قيمة الخصم', Number(d.discountAmount) > 0 ? `- ${money(d.discountAmount)}` : null],
+      ['الشحن', money(d.shippingFee)], ['الإجمالي النهائي', money(amount)], ['طريقة الدفع', paymentText(d.paymentMethod)]]),
+    ...(d.notes ? ['', `📝 ملاحظات: ${d.notes}`] : []),
+  ].join('\n');
+}
+
+function customOrderText({ orderNumber, amount, order }) {
+  const d = order?.data || {};
+  return [
+    '🎂 طلب مخصص جديد',
+    `رقم الطلب: ${orderNumber}`,
+    ...lines([['تاريخ الطلب', dateText(order?.created_at)], ['نوع العميل', order?.user_id ? 'مسجّل' : 'زائر (Guest)']]),
+    '',
+    '👤 بيانات العميل',
+    ...lines([['الاسم', d.customerName], ['الهاتف', d.customerPhone], ['هاتف إضافي', d.additionalPhone], ['العنوان', d.address]]),
+    '',
+    '🎂 تفاصيل التورتة',
+    ...lines([['المناسبة', d.occasionName], ['المقاس', d.sizeName], ['النكهات', (d.flavorNames || []).join('، ')],
+      ['الكتابة على التورتة', d.customText], ['صورة التصميم', d.designImageUrl]]),
+    '',
+    '📅 الاستلام',
+    ...lines([['التاريخ', dateText(d.pickupDate)], ['الوقت', d.pickupTime], ['طريقة الدفع', paymentText(d.paymentMethod)]]),
+    '',
+    `💰 التكلفة التقديرية: ${money(amount)}`,
+    ...(d.notes ? ['', `📝 ملاحظات: ${d.notes}`] : []),
+  ].join('\n');
+}
+
+export async function sendTelegramOrder({ kind, orderNumber, amount, order }) {
   const targets = telegramTargets();
   if (!targets.length) return;
 
-  const custom = kind === 'custom_order';
-  const price = new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP' }).format(amount);
   const link = orderLink(kind);
-  const text = [
-    custom ? '🎂 طلب مخصص جديد' : '🛒 طلب عادي جديد',
-    `رقم الطلب: ${orderNumber}`,
-    `${custom ? 'التكلفة التقديرية' : 'الإجمالي'}: ${price}`,
-  ].join('\n');
+  const full = (kind === 'custom_order' ? customOrderText : regularOrderText)({ orderNumber, amount, order });
+  // Telegram rejects messages over 4096 characters.
+  const text = full.length > 4000 ? `${full.slice(0, 3990)}\n…` : full;
 
   await Promise.all(targets.map(async ({ token, chatId }) => {
     const message = { chat_id: chatId, text };
