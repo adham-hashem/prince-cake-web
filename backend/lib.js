@@ -147,3 +147,9 @@ export async function paymentDetails(input) {
   if (!(screenshot instanceof File)) throw new HttpError(400, 'Payment screenshot is required for online payments.');
   return { paymentMethod: method, paymentScreenshotUrl: await uploadImage(screenshot, 'payments') };
 }
+
+// Paying with an e-wallet (method 1) adds a 1% transfer fee to the amount the customer pays.
+export const WALLET_FEE_RATE = 0.01;
+export function walletFeeFor(amount, method) {
+  return Number(method) === 1 ? Math.round(Number(amount) * WALLET_FEE_RATE * 100) / 100 : 0;
+}

@@ -15,7 +15,7 @@ export interface Product {
   category?: number; // From API response
   sizes: string[];
   sizeOptions?: { name: string; price: number }[];
-  flavorOptions?: { name: string; extraPrice: number }[];
+  flavorOptions?: { name: string; extraPrice: number; sizeExtras?: Record<string, number> }[];
   colors: string[];
   images: ProductImage[]; // Updated to match API response
   inStock: boolean; // Required by ProductCard and AppContext

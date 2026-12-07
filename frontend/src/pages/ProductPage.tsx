@@ -31,7 +31,7 @@ interface Product {
   season: number;
   sizes: string[];
   sizeOptions?: { name: string; price: number }[];
-  flavorOptions?: { name: string; extraPrice: number }[];
+  flavorOptions?: { name: string; extraPrice: number; sizeExtras?: Record<string, number> }[];
   colors: string[];
   images: { imagePath: string; id: string; isMain: boolean }[];
   rowVersion: string;
@@ -208,9 +208,14 @@ const ProductPage: React.FC = () => {
     }
   };
 
+  // A flavor can price differently per size; otherwise its general extra price applies.
+  const flavorExtra = (flavor: string, size: string = selectedSize) => {
+    const option = product?.flavorOptions?.find(o => o.name === flavor);
+    return option ? option.sizeExtras?.[size] ?? option.extraPrice ?? 0 : 0;
+  };
   const currentPrice =
     (product?.sizeOptions?.find(o => o.name === selectedSize)?.price ?? product?.price ?? 0) +
-    (product?.flavorOptions?.find(o => o.name === selectedColor)?.extraPrice ?? 0);
+    flavorExtra(selectedColor);
 
   const handleAddToCart = async () => {
     if (
@@ -583,7 +588,7 @@ const ProductPage: React.FC = () => {
                   <h3 className="font-bold text-purple-900 text-base sm:text-lg mb-3">النكهة</h3>
                   <div className="flex flex-wrap gap-2">
                     {product.colors.map(flavor => {
-                      const option = product.flavorOptions?.find(o => o.name === flavor);
+                      const extra = flavorExtra(flavor);
                       const active = selectedColor === flavor;
                       return (
                         <button
@@ -597,7 +602,7 @@ const ProductPage: React.FC = () => {
                             : 'border-purple-200 bg-white text-purple-700 hover:border-purple-400'}`}
                         >
                           {flavor}
-                          {option && option.extraPrice > 0 && <span className="mr-2 text-xs font-semibold opacity-90">+{option.extraPrice.toFixed(0)} جنيه</span>}
+                          {extra > 0 && <span className="mr-2 text-xs font-semibold opacity-90">+{extra.toFixed(0)} جنيه</span>}
                         </button>
                       );
                     })}

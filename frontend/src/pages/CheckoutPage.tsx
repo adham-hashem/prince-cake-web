@@ -217,7 +217,7 @@ const CheckoutPage: React.FC = () => {
   }, [apiUrl, formData.governorate]);
 
   // --- Calculations (Unchanged) ---
-  const { subtotal, selectedGovernorate, shippingFee, discountAmount, total } =
+  const { subtotal, selectedGovernorate, shippingFee, discountAmount, walletFee, total } =
     useMemo(() => {
       const subtotalCalc = state.cart.reduce(
         (total, item) => total + item.product.price * item.quantity,
@@ -228,15 +228,19 @@ const CheckoutPage: React.FC = () => {
       );
       const shipFee = selectedGov?.fee || 0;
       const discountAmt = discount?.amount || 0;
-      const totalCalc = Math.max(0, subtotalCalc - discountAmt + shipFee);
+      const baseTotal = Math.round(Math.max(0, subtotalCalc - discountAmt + shipFee) * 100) / 100;
+      // E-wallet payments add a 1% transfer fee.
+      const walletFeeCalc = paymentCode === 1 ? Math.round(baseTotal * 0.01 * 100) / 100 : 0;
+      const totalCalc = Math.round((baseTotal + walletFeeCalc) * 100) / 100;
       return {
         subtotal: subtotalCalc,
         selectedGovernorate: selectedGov,
         shippingFee: shipFee,
         discountAmount: discountAmt,
+        walletFee: walletFeeCalc,
         total: totalCalc,
       };
-    }, [state.cart, shippingFees, formData.governorate, discount]);
+    }, [state.cart, shippingFees, formData.governorate, discount, paymentCode]);
 
   // --- Discount Code Fetching Logic (Unchanged) ---
   const fetchDiscountCode = useCallback(
@@ -726,6 +730,12 @@ const CheckoutPage: React.FC = () => {
                   <p className="text-[10px] sm:text-xs text-gray-500">
                     🚚 التوصيل خلال: {selectedGovernorate.deliveryTime}
                   </p>
+                )}
+                {walletFee > 0 && (
+                  <div className="flex justify-between text-xs sm:text-sm bg-amber-50 p-2 rounded-lg">
+                    <span className="text-gray-600">رسوم تحويل المحفظة (1%)</span>
+                    <span className="font-semibold text-purple-900">{walletFee.toFixed(2)} جنيه</span>
+                  </div>
                 )}
                 <div className="flex justify-between items-center pt-2 sm:pt-3 border-t-2 border-purple-200">
                   <span className="text-xl sm:text-2xl font-black text-purple-700">
