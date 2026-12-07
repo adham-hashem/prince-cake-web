@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import PaymentSelector from '../components/PaymentSelector';
 
 interface OccasionSizeOption {
   id: string;
@@ -103,6 +104,7 @@ interface CustomOrderForm {
   pickupTime: string;
   notes: string;
   paymentMethod: 0 | 1 | 2;
+  paymentScreenshot: File | null;
 }
 
 const EMPTY_GUID = '00000000-0000-0000-0000-000000000000';
@@ -159,6 +161,7 @@ export default function CustomOrders() {
     pickupTime: '',
     notes: '',
     paymentMethod: 0,
+    paymentScreenshot: null,
   });
 
   const getAuthToken = () => {
@@ -399,6 +402,12 @@ export default function CustomOrders() {
         return;
       }
 
+      if (formData.paymentMethod !== 0 && !formData.paymentScreenshot) {
+        alert('من فضلك ارفع صورة تأكيد التحويل');
+        setLoading(false);
+        return;
+      }
+
       const formDataToSend = new FormData();
       formDataToSend.append('CustomerName', formData.customerName);
       formDataToSend.append('CustomerPhone', normalizedPhone);
@@ -429,6 +438,9 @@ export default function CustomOrders() {
       formDataToSend.append('PickupTime', formData.pickupTime);
       formDataToSend.append('Notes', formData.notes || '');
       formDataToSend.append('PaymentMethod', formData.paymentMethod.toString());
+      if (formData.paymentMethod !== 0 && formData.paymentScreenshot) {
+        formDataToSend.append('PaymentScreenshot', formData.paymentScreenshot);
+      }
 
       const token = getAuthToken();
 
@@ -975,35 +987,14 @@ export default function CustomOrders() {
                 <CreditCard className="inline h-5 w-5 ml-2" />
                 طريقة الدفع *
               </label>
-              <div className="space-y-2">
-                {cakeOptions.paymentMethods.map((method, index) => (
-                  <label
-                    key={method.value}
-                    className={`flex items-center justify-end gap-3 p-4 border-2 rounded-xl cursor-pointer transition-all ${formData.paymentMethod === index
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-purple-200 hover:border-purple-400 hover:bg-purple-50'
-                      }`}
-                  >
-                    <span className="text-gray-700 font-medium flex items-center gap-2">
-                      <span>{method.icon}</span>
-                      <span>{method.label}</span>
-                    </span>
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value={index}
-                      checked={formData.paymentMethod === index}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          paymentMethod: parseInt(e.target.value) as 0 | 1 | 2,
-                        })
-                      }
-                      className="w-5 h-5 text-purple-600"
-                    />
-                  </label>
-                ))}
-              </div>
+              <PaymentSelector
+                value={formData.paymentMethod}
+                onChange={(code) => setFormData({ ...formData, paymentMethod: code, paymentScreenshot: code === 0 ? null : formData.paymentScreenshot })}
+                screenshot={formData.paymentScreenshot}
+                onScreenshotChange={(file) => setFormData({ ...formData, paymentScreenshot: file })}
+                amount={estimatedPrice}
+                disabled={loading}
+              />
             </div>
 
             <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-200 rounded-2xl p-4">

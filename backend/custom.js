@@ -1,4 +1,4 @@
-import { actor, body, bool, cleanData, clients, field, getOne, HttpError, json, number, page, pagination, positive, unwrap, uploadImage, view } from './lib.js';
+import { actor, body, bool, cleanData, clients, field, getOne, HttpError, json, number, page, pagination, paymentDetails, positive, unwrap, uploadImage, view } from './lib.js';
 import { sendTelegramOrder } from './telegram.js';
 
 const config = { occasions: 'cake_occasions', sizes: 'cake_sizes', flavors: 'cake_flavors' };
@@ -58,8 +58,10 @@ export async function cakeRoutes(request, parts, url) {
     const includeInactive = bool(url.searchParams.get('includeInactive'));
     const query = q => includeInactive ? q : q.eq('is_active', true);
     const { from, pageSize } = pagination(url);
-    const result = await query(db.from(table).select('*', { count: 'exact' })).range(from, from + pageSize - 1);
-    return json(page((unwrap(result) || []).map(view), result.count || 0, url));
+    const result = await query(db.from(table).select('*', { count: 'exact' })).range(0, 999);
+    const order = row => (row.data?.displayOrder !== '' && row.data?.displayOrder != null && Number.isFinite(Number(row.data.displayOrder)) ? Number(row.data.displayOrder) : Number.MAX_SAFE_INTEGER);
+    const sorted = (unwrap(result) || []).slice().sort((a, b) => order(a) - order(b) || String(a.data?.createdAt || '').localeCompare(String(b.data?.createdAt || '')));
+    return json(page(sorted.slice(from, from + pageSize).map(view), sorted.length, url));
   }
   if (method === 'GET' && id) {
     const row = await getOne(table, id);
@@ -75,6 +77,7 @@ export async function cakeRoutes(request, parts, url) {
     if (!String(data.name || '').trim() || !String(data.nameAr || '').trim()) throw new HttpError(400, 'Arabic and English names are required.');
     if (section === 'flavors') data.additionalPrice = positive(data.additionalPrice || 0, 'Additional price');
     const row = { data, is_active: bool(data.isActive, true) };
+    if (method === 'POST') row.data.createdAt = new Date().toISOString();
     if (method === 'POST') return json(view(unwrap(await db.from(table).insert(row).select().single())), 201);
     unwrap(await db.from(table).update(row).eq('id', id));
     return json({ message: 'Updated.' });
@@ -111,15 +114,14 @@ export async function customOrderRoutes(request, parts, url) {
     ]);
     if (!occasion || !size) throw new HttpError(400, 'Invalid cake configuration.');
     const estimatedPrice = await cakePrice(occasionId, sizeId, flavorIds);
-    const paymentMethod = number(field(input, 'paymentMethod', 0));
-    if (paymentMethod !== 0) throw new HttpError(400, 'Only payment on delivery is available.');
+    const { paymentMethod, paymentScreenshotUrl } = await paymentDetails(input);
     const image = field(input, 'designImage');
     const designImageUrl = image instanceof File ? await uploadImage(image, 'designs') : null;
     const data = { customerName, customerPhone, additionalPhone: field(input, 'additionalPhone', ''), address: field(input, 'address', ''),
       occasionId, sizeId, flavorIds, occasionName: occasion.data.nameAr || occasion.data.name,
       sizeName: size.data.nameAr || size.data.name, flavorNames: (unwrap(flavors) || []).map(f => f.data.nameAr || f.data.name),
       customText: field(input, 'customText', ''), pickupDate, pickupTime: field(input, 'pickupTime', ''),
-      notes: field(input, 'notes', ''), paymentMethod,
+      notes: field(input, 'notes', ''), paymentMethod, paymentScreenshotUrl,
       designImageUrl, estimatedPrice: estimatedPrice + (designImageUrl ? 100 : 0), finalPrice: null };
     const created = unwrap(await db.from('custom_orders').insert({ order_number: `PC-C-${Date.now()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
       user_id: user?.id || null, customer_phone: customerPhone, data }).select().single());

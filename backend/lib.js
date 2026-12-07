@@ -137,3 +137,13 @@ export async function uploadImage(file, folder) {
   unwrap(await db.storage.from('product-images').upload(path, await file.arrayBuffer(), { contentType: file.type }));
   return db.storage.from('product-images').getPublicUrl(path).data.publicUrl;
 }
+
+// Payment codes: 0 = cash on delivery, 1 = e-wallet, 2 = InstaPay. Online payments need a receipt screenshot.
+export async function paymentDetails(input) {
+  const method = number(field(input, 'paymentMethod', 0));
+  if (![0, 1, 2].includes(method)) throw new HttpError(400, 'Invalid payment method.');
+  if (method === 0) return { paymentMethod: 0, paymentScreenshotUrl: null };
+  const screenshot = field(input, 'paymentScreenshot');
+  if (!(screenshot instanceof File)) throw new HttpError(400, 'Payment screenshot is required for online payments.');
+  return { paymentMethod: method, paymentScreenshotUrl: await uploadImage(screenshot, 'payments') };
+}

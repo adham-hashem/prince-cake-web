@@ -49,6 +49,7 @@ interface OrderResponseDto {
   deliveryDate: string;
   discountCodeUsed: string | null;
   paymentTransactionId: string | null;
+  paymentScreenshotUrl?: string;
   fullName?: string;
   phoneNumber?: string;
   address?: string;
@@ -455,8 +456,8 @@ const OrdersManagement: React.FC = () => {
   const getPaymentMethodText = (method: string) => {
     switch (method.toLowerCase()) {
       case 'cash': return 'الدفع عند الاستلام';
-      case 'card': return 'بطاقة ائتمانية';
-      case 'onlinepayment': return 'دفع إلكتروني';
+      case 'card': return 'محفظة إلكترونية';
+      case 'onlinepayment': return 'إنستاباي';
       default: return method;
     }
   };
@@ -615,8 +616,8 @@ const OrdersManagement: React.FC = () => {
           >
             <option value="all">جميع طرق الدفع</option>
             <option value="cash">الدفع عند الاستلام</option>
-            <option value="card">بطاقة ائتمانية</option>
-            <option value="onlinepayment">دفع إلكتروني</option>
+            <option value="card">محفظة إلكترونية</option>
+            <option value="onlinepayment">إنستاباي</option>
           </select>
 
           <button
@@ -1226,6 +1227,14 @@ const OrdersManagement: React.FC = () => {
                   <p className="text-sm text-gray-600 mb-1">طريقة الدفع</p>
                   <p className="font-bold text-gray-900">{getPaymentMethodText(selectedOrder.paymentMethod)}</p>
                 </div>
+                {selectedOrder.paymentScreenshotUrl && (
+                  <div className="bg-purple-50 rounded-xl p-4 border-2 border-purple-100 md:col-span-2">
+                    <p className="text-sm text-gray-600 mb-2">صورة إثبات الدفع</p>
+                    <a href={selectedOrder.paymentScreenshotUrl} target="_blank" rel="noopener noreferrer">
+                      <img src={selectedOrder.paymentScreenshotUrl} alt="إثبات الدفع" className="max-h-72 rounded-lg border border-gray-200" />
+                    </a>
+                  </div>
+                )}
                 <div className="bg-purple-50 rounded-xl p-4 border-2 border-purple-100">
                   <p className="text-sm text-gray-600 mb-1 flex items-center gap-1">
                     <Calendar className="h-4 w-4" />

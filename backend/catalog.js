@@ -68,7 +68,17 @@ export async function products(request, parts, url) {
         row.data.price = row.price = Math.min(...options.map(o => o.price));
       }
     }
-    row.data.colors = Object.entries(input).filter(([key]) => key === 'colors' || /^colors\[\d+\]$/.test(key)).flatMap(([, v]) => [].concat(v)).filter(Boolean);
+    if (Object.keys(input).some(key => key === 'colors' || /^colors\[\d*\]$/.test(key))) {
+      row.data.colors = Object.entries(input).filter(([key]) => key === 'colors' || /^colors\[\d*\]$/.test(key)).flatMap(([, v]) => [].concat(v)).filter(Boolean);
+    } else if (!row.data.colors) row.data.colors = [];
+    if (input.flavorOptions !== undefined) {
+      let parsed = [];
+      try { parsed = JSON.parse(String(input.flavorOptions) || '[]'); } catch { throw new HttpError(400, 'Invalid flavor options.'); }
+      const flavors = (Array.isArray(parsed) ? parsed : []).map(o => ({ name: String(o?.name || '').trim(), extraPrice: Math.max(0, Number(o?.extraPrice) || 0) }))
+        .filter(o => o.name).slice(0, 50);
+      row.data.flavorOptions = flavors;
+      row.data.colors = flavors.map(o => o.name);
+    }
     row.data.images = await productMedia(input, previous?.data?.images || []);
     if (method === 'POST') {
       const created = unwrap(await db.from('products').insert(row).select().single());
