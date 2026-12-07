@@ -1,11 +1,11 @@
-import { actor, body, bool, cleanData, clients, field, getOne, HttpError, json, number, page, pagination, paymentDetails, positive, unwrap, uploadImage, view } from './lib.js';
+import { actor, body, bool, cleanData, clients, field, getOne, HttpError, json, number, page, pagination, paymentDetails, positive, unwrap, uploadImage, view, walletFeeFor } from './lib.js';
 import { sendTelegramOrder } from './telegram.js';
 
 const config = { occasions: 'cake_occasions', sizes: 'cake_sizes', flavors: 'cake_flavors' };
 const allowed = {
   occasions: ['nameAr', 'name', 'icon', 'isActive', 'displayOrder'],
   sizes: ['nameAr', 'name', 'personsCount', 'personsCountAr', 'isActive', 'displayOrder'],
-  flavors: ['nameAr', 'name', 'color', 'additionalPrice', 'isActive', 'displayOrder'],
+  flavors: ['nameAr', 'name', 'color', 'additionalPrice', 'sizeExtras', 'isActive', 'displayOrder'],
 };
 
 async function cakePrice(occasionId, sizeId, flavorIds) {
@@ -16,7 +16,8 @@ async function cakePrice(occasionId, sizeId, flavorIds) {
   if (flavorIds.length) {
     const flavors = unwrap(await db.from('cake_flavors').select('*').in('id', flavorIds).eq('is_active', true)) || [];
     if (flavors.length !== new Set(flavorIds).size) throw new HttpError(400, 'Invalid cake flavor.');
-    price += flavors.reduce((sum, f) => sum + number(f.data.additionalPrice), 0);
+    // Each flavor can have its own extra price per size; otherwise its general extra price applies.
+    price += flavors.reduce((sum, f) => sum + number(f.data.sizeExtras?.[sizeId] ?? f.data.additionalPrice), 0);
   }
   return price;
 }
@@ -75,7 +76,12 @@ export async function cakeRoutes(request, parts, url) {
     if (method === 'PUT' && !previous) throw new HttpError(404, 'Not found.');
     const data = { ...(previous?.data || {}), ...cleanData(input, allowed[section]) };
     if (!String(data.name || '').trim() || !String(data.nameAr || '').trim()) throw new HttpError(400, 'Arabic and English names are required.');
-    if (section === 'flavors') data.additionalPrice = positive(data.additionalPrice || 0, 'Additional price');
+    if (section === 'flavors') {
+      data.additionalPrice = positive(data.additionalPrice || 0, 'Additional price');
+      const extras = data.sizeExtras && typeof data.sizeExtras === 'object' ? data.sizeExtras : {};
+      data.sizeExtras = Object.fromEntries(Object.entries(extras).map(([sizeId, value]) => [sizeId, Number(value)])
+        .filter(([, value]) => Number.isFinite(value) && value >= 0));
+    }
     const row = { data, is_active: bool(data.isActive, true) };
     if (method === 'POST') row.data.createdAt = new Date().toISOString();
     if (method === 'POST') return json(view(unwrap(await db.from(table).insert(row).select().single())), 201);
@@ -122,6 +128,7 @@ export async function customOrderRoutes(request, parts, url) {
       sizeName: size.data.nameAr || size.data.name, flavorNames: (unwrap(flavors) || []).map(f => f.data.nameAr || f.data.name),
       customText: field(input, 'customText', ''), pickupDate, pickupTime: field(input, 'pickupTime', ''),
       notes: field(input, 'notes', ''), paymentMethod, paymentScreenshotUrl,
+      walletFee: walletFeeFor(estimatedPrice + (designImageUrl ? 100 : 0), paymentMethod),
       designImageUrl, estimatedPrice: estimatedPrice + (designImageUrl ? 100 : 0), finalPrice: null };
     const created = unwrap(await db.from('custom_orders').insert({ order_number: `PC-C-${Date.now()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
       user_id: user?.id || null, customer_phone: customerPhone, data }).select().single());

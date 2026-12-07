@@ -1,4 +1,4 @@
-import { actor, body, clients, field, getOne, HttpError, json, number, page, pagination, paymentDetails, positive, unwrap } from './lib.js';
+import { actor, body, clients, field, getOne, HttpError, json, number, page, pagination, paymentDetails, positive, unwrap, walletFeeFor } from './lib.js';
 import { sendTelegramOrder } from './telegram.js';
 
 async function savedCart(userId) {
@@ -40,8 +40,10 @@ function cartView(cart) {
 
 function sizePrice(p, size, flavor) {
   const option = (p.data?.sizeOptions || []).find(o => o.name === size);
-  const extra = (p.data?.flavorOptions || []).find(o => o.name === flavor)?.extraPrice || 0;
-  return Number(option ? option.price : p.price) + Number(extra);
+  const flavorOption = (p.data?.flavorOptions || []).find(o => o.name === flavor);
+  // A flavor can have its own extra price for each size; otherwise its general extra price applies.
+  const extra = flavorOption ? Number(flavorOption.sizeExtras?.[size] ?? flavorOption.extraPrice ?? 0) : 0;
+  return Number(option ? option.price : p.price) + extra;
 }
 
 export async function cartRoutes(request, parts) {
@@ -127,8 +129,10 @@ export async function orderRoutes(request, parts, url) {
     if (!shipping || number(shipping.data?.status) === 1) throw new HttpError(400, 'Shipping is unavailable for this governorate.');
     const productsSubtotal = items.reduce((sum, item) => sum + item.priceAtPurchase * item.quantity, 0);
     const discount = await validDiscount(field(input, 'discountCode'), productsSubtotal);
-    const total = Math.max(0, Math.round((productsSubtotal - discount.amount + Number(shipping.fee)) * 100) / 100);
     const { paymentMethod, paymentScreenshotUrl } = await paymentDetails(input);
+    const totalBeforeFee = Math.max(0, Math.round((productsSubtotal - discount.amount + Number(shipping.fee)) * 100) / 100);
+    const walletFee = walletFeeFor(totalBeforeFee, paymentMethod);
+    const total = Math.round((totalBeforeFee + walletFee) * 100) / 100;
     const deliveryDate = field(input, 'deliveryDate');
     if (!deliveryDate || Number.isNaN(Date.parse(deliveryDate))) throw new HttpError(400, 'Valid delivery date is required.');
     const row = {
@@ -136,7 +140,7 @@ export async function orderRoutes(request, parts, url) {
       customer_id: user?.id || null,
       total, status: 0,
       data: { items, fullName, phoneNumber, address, governorate, deliveryDate,
-        paymentMethod, paymentScreenshotUrl, discountCodeUsed: discount.row?.code || null, discountAmount: discount.amount,
+        paymentMethod, paymentScreenshotUrl, walletFee, discountCodeUsed: discount.row?.code || null, discountAmount: discount.amount,
         shippingFee: Number(shipping.fee), productsSubtotal, notes: field(input, 'notes', null), paymentTransactionId: null },
     };
     const created = unwrap(await db.from('orders').insert(row).select().single());

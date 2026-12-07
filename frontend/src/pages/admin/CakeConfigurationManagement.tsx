@@ -43,6 +43,7 @@ interface CakeFlavor {
   name: string;
   color: string;
   additionalPrice: number;
+  sizeExtras?: Record<string, number>;
   isActive: boolean;
   createdAt: string;
 }
@@ -123,6 +124,7 @@ const CakeConfigurationManagement: React.FC = () => {
     name: '',
     color: '#FCD34D',
     additionalPrice: '',
+    sizeExtras: {} as Record<string, string>,
     isActive: true,
   });
 
@@ -189,6 +191,7 @@ const CakeConfigurationManagement: React.FC = () => {
         break;
       case 'flavors':
         await fetchFlavors();
+        await fetchSizes();
         break;
       case 'pricing':
         await fetchOccasions();
@@ -399,6 +402,7 @@ const CakeConfigurationManagement: React.FC = () => {
       name: '',
       color: '#FCD34D',
       additionalPrice: '',
+      sizeExtras: {} as Record<string, string>,
       isActive: true,
     });
   };
@@ -420,6 +424,11 @@ const CakeConfigurationManagement: React.FC = () => {
         name: flavorForm.name,
         color: flavorForm.color,
         additionalPrice: parseFloat(flavorForm.additionalPrice) || 0,
+        sizeExtras: Object.fromEntries(
+          Object.entries(flavorForm.sizeExtras)
+            .filter(([, value]) => value !== '' && Number.isFinite(Number(value)))
+            .map(([sizeId, value]) => [sizeId, Number(value)])
+        ),
         isActive: flavorForm.isActive,
       };
 
@@ -1068,6 +1077,29 @@ const CakeConfigurationManagement: React.FC = () => {
                 />
               </div>
 
+              {sizes.length > 0 && (
+                <div className="md:col-span-2">
+                  <label className="block text-xs sm:text-sm font-bold text-purple-900 mb-2">سعر إضافي حسب المقاس (فاضي = نفس السعر الإضافي العام)</label>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {sizes.map((size) => (
+                      <label key={size.id} className="flex items-center gap-2 text-xs sm:text-sm text-gray-700">
+                        <span className="w-20 truncate" title={size.nameAr}>{size.nameAr}</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          placeholder="+0"
+                          value={flavorForm.sizeExtras[size.id] ?? ''}
+                          onChange={(e) => setFlavorForm({ ...flavorForm, sizeExtras: { ...flavorForm.sizeExtras, [size.id]: e.target.value } })}
+                          className="min-w-0 flex-1 px-2 py-1.5 border-2 border-purple-200 rounded-lg text-right"
+                          dir="rtl"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs sm:text-sm font-bold text-purple-900 mb-2">الحالة</label>
                 <select
@@ -1161,6 +1193,7 @@ const CakeConfigurationManagement: React.FC = () => {
                             name: f.name,
                             color: f.color,
                             additionalPrice: String(f.additionalPrice ?? 0),
+                            sizeExtras: Object.fromEntries(Object.entries(f.sizeExtras || {}).map(([sizeId, value]) => [sizeId, String(value)])),
                             isActive: f.isActive,
                           });
                         }}

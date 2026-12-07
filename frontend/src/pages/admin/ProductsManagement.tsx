@@ -32,7 +32,13 @@ interface Product {
   priority?: number | null;
   sizeOptions?: { name: string; price: number }[];
   colors?: string[];
-  flavorOptions?: { name: string; extraPrice: number }[];
+  flavorOptions?: { name: string; extraPrice: number; sizeExtras?: Record<string, number> }[];
+}
+
+interface FlavorOptionForm {
+  name: string;
+  extraPrice: string;
+  sizeExtras: Record<string, string>;
 }
 
 interface PaginatedResponse {
@@ -64,7 +70,7 @@ const ProductsManagement: React.FC = () => {
     description: '',
     sizes: [''],
     sizeOptions: [] as { name: string; price: string }[],
-    flavorOptions: [] as { name: string; extraPrice: string }[],
+    flavorOptions: [] as FlavorOptionForm[],
     colors: [''],
     category: '',
     images: [''],
@@ -191,14 +197,27 @@ const ProductsManagement: React.FC = () => {
     formData.append('sizeOptions', JSON.stringify(cleanSizeOptions()));
     formData.append('flavorOptions', JSON.stringify(
       newProduct.flavorOptions
-        .map(o => ({ name: o.name.trim(), extraPrice: Number(o.extraPrice) || 0 }))
+        .map(o => ({
+          name: o.name.trim(),
+          extraPrice: Number(o.extraPrice) || 0,
+          sizeExtras: Object.fromEntries(
+            Object.entries(o.sizeExtras || {})
+              .filter(([, value]) => value !== '' && Number.isFinite(Number(value)))
+              .map(([size, value]) => [size, Number(value)])
+          ),
+        }))
         .filter(o => o.name)
     ));
   };
   const addFlavorOption = () =>
-    setNewProduct(prev => ({ ...prev, flavorOptions: [...prev.flavorOptions, { name: '', extraPrice: '' }] }));
+    setNewProduct(prev => ({ ...prev, flavorOptions: [...prev.flavorOptions, { name: '', extraPrice: '', sizeExtras: {} }] }));
   const updateFlavorOption = (index: number, key: 'name' | 'extraPrice', value: string) =>
     setNewProduct(prev => ({ ...prev, flavorOptions: prev.flavorOptions.map((o, i) => i === index ? { ...o, [key]: value } : o) }));
+  const updateFlavorSizeExtra = (index: number, size: string, value: string) =>
+    setNewProduct(prev => ({
+      ...prev,
+      flavorOptions: prev.flavorOptions.map((o, i) => i === index ? { ...o, sizeExtras: { ...o.sizeExtras, [size]: value } } : o),
+    }));
   const removeFlavorOption = (index: number) =>
     setNewProduct(prev => ({ ...prev, flavorOptions: prev.flavorOptions.filter((_, i) => i !== index) }));
   const addSizeOption = () =>
@@ -463,7 +482,7 @@ const ProductsManagement: React.FC = () => {
       description: '',
       sizes: [''],
       sizeOptions: [] as { name: string; price: string }[],
-      flavorOptions: [] as { name: string; extraPrice: string }[],
+      flavorOptions: [] as FlavorOptionForm[],
       colors: [''],
       category: '',
       images: [''],
@@ -493,8 +512,12 @@ const ProductsManagement: React.FC = () => {
         ? product.sizeOptions.map(o => ({ name: o.name, price: String(o.price) }))
         : (product.sizes || []).map(name => ({ name, price: '' }))) as { name: string; price: string }[],
       flavorOptions: (product.flavorOptions?.length
-        ? product.flavorOptions.map(o => ({ name: o.name, extraPrice: o.extraPrice ? String(o.extraPrice) : '' }))
-        : (product.colors || []).map(name => ({ name, extraPrice: '' }))) as { name: string; extraPrice: string }[],
+        ? product.flavorOptions.map(o => ({
+            name: o.name,
+            extraPrice: o.extraPrice ? String(o.extraPrice) : '',
+            sizeExtras: Object.fromEntries(Object.entries(o.sizeExtras || {}).map(([size, value]) => [size, String(value)])),
+          }))
+        : (product.colors || []).map(name => ({ name, extraPrice: '', sizeExtras: {} }))) as FlavorOptionForm[],
       colors: [''],
       category: '',
       isHidden: product.isHidden,
@@ -932,7 +955,8 @@ const ProductsManagement: React.FC = () => {
                               )}
                               <div className="space-y-2">
                                 {newProduct.flavorOptions.map((option, index) => (
-                                  <div key={index} className="flex items-center gap-2">
+                                  <div key={index} className="rounded-lg bg-gray-50 p-2">
+                                  <div className="flex items-center gap-2">
                                     <input
                                       type="text"
                                       placeholder="اسم النكهة"
@@ -954,6 +978,26 @@ const ProductsManagement: React.FC = () => {
                                       <Trash2 size={16} />
                                     </button>
                                   </div>
+                                  {cleanSizeOptions().length > 0 && (
+                                    <div className="mt-2 grid grid-cols-2 gap-2 border-t border-gray-200 pt-2 sm:grid-cols-3">
+                                      <p className="col-span-full text-xs text-gray-500">سعر إضافي لهذه النكهة حسب المقاس (فاضي = نفس السعر الإضافي العام):</p>
+                                      {cleanSizeOptions().map(size => (
+                                        <label key={size.name} className="flex items-center gap-1 text-xs text-gray-700">
+                                          <span className="w-16 truncate" title={size.name}>{size.name}</span>
+                                          <input
+                                            type="number"
+                                            min={0}
+                                            placeholder="+0"
+                                            value={option.sizeExtras?.[size.name] ?? ''}
+                                            onChange={(e) => updateFlavorSizeExtra(index, size.name, e.target.value)}
+                                            className="min-w-0 flex-1 rounded-lg border border-gray-300 px-2 py-1 text-right"
+                                            dir="rtl"
+                                          />
+                                        </label>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
                                 ))}
                               </div>
                             </div>

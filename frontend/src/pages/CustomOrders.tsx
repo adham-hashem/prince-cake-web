@@ -63,6 +63,7 @@ interface FlavorOption {
   description?: string | null;
   descriptionAr?: string | null;
   additionalPrice: number;
+  sizeExtras?: Record<string, number>;
   displayOrder: number;
   isActive: boolean;
   createdAt: string;
@@ -373,6 +374,9 @@ export default function CustomOrders() {
     };
     reader.readAsDataURL(file);
   };
+
+  // E-wallet payments add a 1% transfer fee on top of the estimate.
+  const walletFee = formData.paymentMethod === 1 ? Math.round(estimatedPrice * 0.01 * 100) / 100 : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -727,8 +731,8 @@ export default function CustomOrders() {
                       <div className="w-8 h-8 rounded-full mx-auto mb-2" style={{ backgroundColor: flavor.color }} />
                       <div>
                         <span className="block">{flavor.nameAr}</span>
-                        {flavor.additionalPrice > 0 && (
-                          <span className="text-xs text-purple-600">+{flavor.additionalPrice} جنيه</span>
+                        {(flavor.sizeExtras?.[formData.sizeId] ?? flavor.additionalPrice) > 0 && (
+                          <span className="text-xs text-purple-600">+{flavor.sizeExtras?.[formData.sizeId] ?? flavor.additionalPrice} جنيه</span>
                         )}
                       </div>
                     </button>
@@ -992,7 +996,7 @@ export default function CustomOrders() {
                 onChange={(code) => setFormData({ ...formData, paymentMethod: code, paymentScreenshot: code === 0 ? null : formData.paymentScreenshot })}
                 screenshot={formData.paymentScreenshot}
                 onScreenshotChange={(file) => setFormData({ ...formData, paymentScreenshot: file })}
-                amount={estimatedPrice}
+                amount={estimatedPrice + (formData.paymentMethod === 1 ? Math.round(estimatedPrice * 0.01 * 100) / 100 : 0)}
                 disabled={loading}
               />
             </div>
@@ -1037,8 +1041,14 @@ export default function CustomOrders() {
                 )}
               </div>
 
+              {walletFee > 0 && (
+                <div className="flex justify-between text-sm mt-3">
+                  <span className="font-semibold text-purple-900">{walletFee.toFixed(2)} جنيه</span>
+                  <span className="text-gray-600">رسوم تحويل المحفظة (1%)</span>
+                </div>
+              )}
               <div className="flex justify-between items-center mt-4 pt-4 border-t-2 border-amber-200">
-                <span className="text-2xl font-bold text-amber-600">{estimatedPrice.toFixed(2)} جنيه</span>
+                <span className="text-2xl font-bold text-amber-600">{(estimatedPrice + walletFee).toFixed(2)} جنيه</span>
                 <span className="text-lg font-bold text-purple-900">السعر التقديري</span>
               </div>
 

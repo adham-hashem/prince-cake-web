@@ -64,7 +64,7 @@ function regularOrderText({ orderNumber, amount, order }) {
     '💰 الحساب',
     ...lines([['إجمالي المنتجات', money(d.productsSubtotal ?? amount)],
       ['كود الخصم', d.discountCodeUsed], ['قيمة الخصم', Number(d.discountAmount) > 0 ? `- ${money(d.discountAmount)}` : null],
-      ['الشحن', money(d.shippingFee)], ['الإجمالي النهائي', money(amount)], ['طريقة الدفع', paymentText(d.paymentMethod)], ['إيصال الدفع', d.paymentScreenshotUrl]]),
+      ['الشحن', money(d.shippingFee)], ['رسوم تحويل المحفظة (1%)', Number(d.walletFee) > 0 ? money(d.walletFee) : null], ['الإجمالي النهائي', money(amount)], ['طريقة الدفع', paymentText(d.paymentMethod)], ['إيصال الدفع', d.paymentScreenshotUrl]]),
     ...(d.notes ? ['', `📝 ملاحظات: ${d.notes}`] : []),
   ].join('\n');
 }
@@ -86,7 +86,8 @@ function customOrderText({ orderNumber, amount, order }) {
     '📅 الاستلام',
     ...lines([['التاريخ', dateText(d.pickupDate)], ['الوقت', d.pickupTime], ['طريقة الدفع', paymentText(d.paymentMethod)], ['إيصال الدفع', d.paymentScreenshotUrl]]),
     '',
-    `💰 التكلفة التقديرية: ${money(amount)}`,
+    ...lines([['رسوم تحويل المحفظة (1%)', Number(d.walletFee) > 0 ? money(d.walletFee) : null]]),
+    `💰 التكلفة التقديرية${Number(d.walletFee) > 0 ? ' (شاملة الرسوم)' : ''}: ${money(Number(amount) + (Number(d.walletFee) || 0))}`,
     ...(d.notes ? ['', `📝 ملاحظات: ${d.notes}`] : []),
   ].join('\n');
 }
