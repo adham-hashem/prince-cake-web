@@ -136,8 +136,8 @@ const OrderDetails: React.FC = () => {
   const getPaymentMethodText = (method: string) => {
     switch (method.toLowerCase()) {
       case 'cash': return 'الدفع عند الاستلام';
-      case 'card': return 'بطاقة ائتمانية';
-      case 'onlinepayment': return 'دفع إلكتروني';
+      case 'card': return 'محفظة إلكترونية';
+      case 'onlinepayment': return 'إنستاباي';
       default: return method;
     }
   };

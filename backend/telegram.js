@@ -35,7 +35,7 @@ const dateText = value => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('ar-EG', { timeZone: 'Africa/Cairo', dateStyle: 'full', timeStyle: typeof value === 'string' && value.length > 10 ? 'short' : undefined });
 };
-const paymentText = method => (Number(method) === 0 ? 'الدفع عند الاستلام' : `طريقة دفع رقم ${method}`);
+const paymentText = method => ({ 0: 'الدفع عند الاستلام', 1: 'محفظة إلكترونية', 2: 'إنستاباي' }[Number(method)] || `طريقة دفع رقم ${method}`);
 
 // Lines that only appear when the value exists, so the message never shows empty fields.
 function lines(entries) {
@@ -64,7 +64,7 @@ function regularOrderText({ orderNumber, amount, order }) {
     '💰 الحساب',
     ...lines([['إجمالي المنتجات', money(d.productsSubtotal ?? amount)],
       ['كود الخصم', d.discountCodeUsed], ['قيمة الخصم', Number(d.discountAmount) > 0 ? `- ${money(d.discountAmount)}` : null],
-      ['الشحن', money(d.shippingFee)], ['الإجمالي النهائي', money(amount)], ['طريقة الدفع', paymentText(d.paymentMethod)]]),
+      ['الشحن', money(d.shippingFee)], ['الإجمالي النهائي', money(amount)], ['طريقة الدفع', paymentText(d.paymentMethod)], ['إيصال الدفع', d.paymentScreenshotUrl]]),
     ...(d.notes ? ['', `📝 ملاحظات: ${d.notes}`] : []),
   ].join('\n');
 }
@@ -84,7 +84,7 @@ function customOrderText({ orderNumber, amount, order }) {
       ['الكتابة على التورتة', d.customText], ['صورة التصميم', d.designImageUrl]]),
     '',
     '📅 الاستلام',
-    ...lines([['التاريخ', dateText(d.pickupDate)], ['الوقت', d.pickupTime], ['طريقة الدفع', paymentText(d.paymentMethod)]]),
+    ...lines([['التاريخ', dateText(d.pickupDate)], ['الوقت', d.pickupTime], ['طريقة الدفع', paymentText(d.paymentMethod)], ['إيصال الدفع', d.paymentScreenshotUrl]]),
     '',
     `💰 التكلفة التقديرية: ${money(amount)}`,
     ...(d.notes ? ['', `📝 ملاحظات: ${d.notes}`] : []),

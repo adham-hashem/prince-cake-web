@@ -31,6 +31,8 @@ interface Product {
   sizes?: string[];
   priority?: number | null;
   sizeOptions?: { name: string; price: number }[];
+  colors?: string[];
+  flavorOptions?: { name: string; extraPrice: number }[];
 }
 
 interface PaginatedResponse {
@@ -62,6 +64,7 @@ const ProductsManagement: React.FC = () => {
     description: '',
     sizes: [''],
     sizeOptions: [] as { name: string; price: string }[],
+    flavorOptions: [] as { name: string; extraPrice: string }[],
     colors: [''],
     category: '',
     images: [''],
@@ -186,7 +189,18 @@ const ProductsManagement: React.FC = () => {
   const hasSizePrices = () => cleanSizeOptions().length > 0;
   const appendSizeOptions = (formData: FormData) => {
     formData.append('sizeOptions', JSON.stringify(cleanSizeOptions()));
+    formData.append('flavorOptions', JSON.stringify(
+      newProduct.flavorOptions
+        .map(o => ({ name: o.name.trim(), extraPrice: Number(o.extraPrice) || 0 }))
+        .filter(o => o.name)
+    ));
   };
+  const addFlavorOption = () =>
+    setNewProduct(prev => ({ ...prev, flavorOptions: [...prev.flavorOptions, { name: '', extraPrice: '' }] }));
+  const updateFlavorOption = (index: number, key: 'name' | 'extraPrice', value: string) =>
+    setNewProduct(prev => ({ ...prev, flavorOptions: prev.flavorOptions.map((o, i) => i === index ? { ...o, [key]: value } : o) }));
+  const removeFlavorOption = (index: number) =>
+    setNewProduct(prev => ({ ...prev, flavorOptions: prev.flavorOptions.filter((_, i) => i !== index) }));
   const addSizeOption = () =>
     setNewProduct(prev => ({ ...prev, sizeOptions: [...prev.sizeOptions, { name: '', price: '' }] }));
   const updateSizeOption = (index: number, key: 'name' | 'price', value: string) =>
@@ -449,6 +463,7 @@ const ProductsManagement: React.FC = () => {
       description: '',
       sizes: [''],
       sizeOptions: [] as { name: string; price: string }[],
+      flavorOptions: [] as { name: string; extraPrice: string }[],
       colors: [''],
       category: '',
       images: [''],
@@ -477,6 +492,9 @@ const ProductsManagement: React.FC = () => {
       sizeOptions: (product.sizeOptions?.length
         ? product.sizeOptions.map(o => ({ name: o.name, price: String(o.price) }))
         : (product.sizes || []).map(name => ({ name, price: '' }))) as { name: string; price: string }[],
+      flavorOptions: (product.flavorOptions?.length
+        ? product.flavorOptions.map(o => ({ name: o.name, extraPrice: o.extraPrice ? String(o.extraPrice) : '' }))
+        : (product.colors || []).map(name => ({ name, extraPrice: '' }))) as { name: string; extraPrice: string }[],
       colors: [''],
       category: '',
       isHidden: product.isHidden,
@@ -894,6 +912,45 @@ const ProductsManagement: React.FC = () => {
                                       dir="rtl"
                                     />
                                     <button type="button" onClick={() => removeSizeOption(index)} className="rounded-lg p-2 text-red-600 hover:bg-red-50" aria-label="حذف المقاس">
+                                      <Trash2 size={16} />
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Flavors (optional extra price each) */}
+                            <div className="rounded-lg border border-gray-200 p-3">
+                              <div className="mb-2 flex items-center justify-between">
+                                <label className="text-sm font-medium text-gray-700">النكهات (الأطعم) (اختياري)</label>
+                                <button type="button" onClick={addFlavorOption} className="flex items-center gap-1 rounded-lg bg-purple-50 px-3 py-1.5 text-sm font-medium text-purple-700 hover:bg-purple-100">
+                                  <Plus size={16} /> إضافة نكهة
+                                </button>
+                              </div>
+                              {newProduct.flavorOptions.length === 0 && (
+                                <p className="text-xs text-gray-500">أضف النكهات المتاحة للمنتج (شوكولاتة، فانيليا...). ممكن تحدد سعر إضافي لنكهة معينة، أو تسيبه فاضي.</p>
+                              )}
+                              <div className="space-y-2">
+                                {newProduct.flavorOptions.map((option, index) => (
+                                  <div key={index} className="flex items-center gap-2">
+                                    <input
+                                      type="text"
+                                      placeholder="اسم النكهة"
+                                      value={option.name}
+                                      onChange={(e) => updateFlavorOption(index, 'name', e.target.value)}
+                                      className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-right"
+                                      dir="rtl"
+                                    />
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      placeholder="سعر إضافي"
+                                      value={option.extraPrice}
+                                      onChange={(e) => updateFlavorOption(index, 'extraPrice', e.target.value)}
+                                      className="w-28 rounded-lg border border-gray-300 px-3 py-2 text-right"
+                                      dir="rtl"
+                                    />
+                                    <button type="button" onClick={() => removeFlavorOption(index)} className="rounded-lg p-2 text-red-600 hover:bg-red-50" aria-label="حذف النكهة">
                                       <Trash2 size={16} />
                                     </button>
                                   </div>

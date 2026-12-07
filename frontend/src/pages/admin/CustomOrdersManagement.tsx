@@ -54,6 +54,7 @@ interface CustomOrder {
   flavorNames: string[];  // Changed from flavorName to flavorNames array
   customText?: string;
   designImageUrl?: string;
+  paymentScreenshotUrl?: string;
   pickupDate: string;
   pickupTime: string;
   notes?: string;
@@ -745,6 +746,14 @@ const CustomOrdersManagement: React.FC = () => {
                   <p className="text-xs sm:text-sm text-gray-600 mb-1">طريقة الدفع</p>
                   <p className="font-bold text-gray-900 text-sm sm:text-base">{getPaymentMethodText(selectedOrder.paymentMethod)}</p>
                 </div>
+                {selectedOrder.paymentScreenshotUrl && (
+                  <div className="col-span-2">
+                    <p className="text-xs sm:text-sm text-gray-600 mb-1">صورة إثبات الدفع</p>
+                    <a href={selectedOrder.paymentScreenshotUrl} target="_blank" rel="noopener noreferrer">
+                      <img src={selectedOrder.paymentScreenshotUrl} alt="إثبات الدفع" className="max-h-64 rounded-lg border border-gray-200" />
+                    </a>
+                  </div>
+                )}
                 <div>
                   <p className="text-xs sm:text-sm text-gray-600 mb-1">الحالة</p>
                   <span className={`inline-block px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-bold border ${getStatusColor(selectedOrder.status)}`}>

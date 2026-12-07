@@ -203,7 +203,7 @@ const CakeConfigurationManagement: React.FC = () => {
     setError(null);
     try {
       const res = await fetch(
-        `${apiUrl}/api/CakeConfiguration/occasions?includeInactive=${includeInactive}`,
+        `${apiUrl}/api/CakeConfiguration/occasions?pageNumber=1&pageSize=1000&includeInactive=${includeInactive}`,
         { headers: getAuthHeaders() }
       );
       if (!res.ok) throw new Error('فشل في جلب المناسبات');
@@ -288,7 +288,7 @@ const CakeConfigurationManagement: React.FC = () => {
     setError(null);
     try {
       const res = await fetch(
-        `${apiUrl}/api/CakeConfiguration/sizes?includeInactive=${includeInactive}`,
+        `${apiUrl}/api/CakeConfiguration/sizes?pageNumber=1&pageSize=1000&includeInactive=${includeInactive}`,
         { headers: getAuthHeaders() }
       );
       if (!res.ok) throw new Error('فشل في جلب الأحجام');
@@ -376,7 +376,7 @@ const CakeConfigurationManagement: React.FC = () => {
     setError(null);
     try {
       const res = await fetch(
-        `${apiUrl}/api/CakeConfiguration/flavors?includeInactive=${includeInactive}`,
+        `${apiUrl}/api/CakeConfiguration/flavors?pageNumber=1&pageSize=1000&includeInactive=${includeInactive}`,
         { headers: getAuthHeaders() }
       );
       if (!res.ok) throw new Error('فشل في جلب النكهات');

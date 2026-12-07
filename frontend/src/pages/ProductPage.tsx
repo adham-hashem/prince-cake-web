@@ -31,6 +31,7 @@ interface Product {
   season: number;
   sizes: string[];
   sizeOptions?: { name: string; price: number }[];
+  flavorOptions?: { name: string; extraPrice: number }[];
   colors: string[];
   images: { imagePath: string; id: string; isMain: boolean }[];
   rowVersion: string;
@@ -208,7 +209,8 @@ const ProductPage: React.FC = () => {
   };
 
   const currentPrice =
-    product?.sizeOptions?.find(o => o.name === selectedSize)?.price ?? product?.price ?? 0;
+    (product?.sizeOptions?.find(o => o.name === selectedSize)?.price ?? product?.price ?? 0) +
+    (product?.flavorOptions?.find(o => o.name === selectedColor)?.extraPrice ?? 0);
 
   const handleAddToCart = async () => {
     if (
@@ -568,6 +570,34 @@ const ProductPage: React.FC = () => {
                         >
                           {size}
                           {option && <span className="mr-2 text-xs font-semibold opacity-90">{option.price.toFixed(0)} جنيه</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Flavor selector */}
+              {product.colors.length > 0 && (
+                <div className="bg-gray-50 rounded-xl sm:rounded-2xl p-3 sm:p-4">
+                  <h3 className="font-bold text-purple-900 text-base sm:text-lg mb-3">النكهة</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {product.colors.map(flavor => {
+                      const option = product.flavorOptions?.find(o => o.name === flavor);
+                      const active = selectedColor === flavor;
+                      return (
+                        <button
+                          key={flavor}
+                          type="button"
+                          onClick={() => setSelectedColor(flavor)}
+                          disabled={isPurchaseDisabled}
+                          aria-pressed={active}
+                          className={`rounded-xl border-2 px-4 py-2 text-sm font-bold transition-all disabled:opacity-50 ${active
+                            ? 'border-purple-600 bg-purple-600 text-white shadow-md'
+                            : 'border-purple-200 bg-white text-purple-700 hover:border-purple-400'}`}
+                        >
+                          {flavor}
+                          {option && option.extraPrice > 0 && <span className="mr-2 text-xs font-semibold opacity-90">+{option.extraPrice.toFixed(0)} جنيه</span>}
                         </button>
                       );
                     })}

@@ -1,4 +1,4 @@
-import { actor, body, clients, field, getOne, HttpError, json, number, page, pagination, positive, unwrap } from './lib.js';
+import { actor, body, clients, field, getOne, HttpError, json, number, page, pagination, paymentDetails, positive, unwrap } from './lib.js';
 import { sendTelegramOrder } from './telegram.js';
 
 async function savedCart(userId) {
@@ -38,9 +38,10 @@ function cartView(cart) {
     total: cart.items.reduce((sum, item) => sum + number(item.price) * number(item.quantity), 0) };
 }
 
-function sizePrice(p, size) {
+function sizePrice(p, size, flavor) {
   const option = (p.data?.sizeOptions || []).find(o => o.name === size);
-  return Number(option ? option.price : p.price);
+  const extra = (p.data?.flavorOptions || []).find(o => o.name === flavor)?.extraPrice || 0;
+  return Number(option ? option.price : p.price) + Number(extra);
 }
 
 export async function cartRoutes(request, parts) {
@@ -64,7 +65,7 @@ export async function cartRoutes(request, parts) {
     const quantity = number(field(data, 'quantity', 1));
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) throw new HttpError(400, 'Invalid quantity.');
     const item = { id: crypto.randomUUID(), productId: itemProduct.id, productName: itemProduct.name,
-      quantity, size: field(data, 'size', ''), color: field(data, 'color', ''), price: sizePrice(itemProduct, field(data, 'size', '')), images: itemProduct.data.images || [] };
+      quantity, size: field(data, 'size', ''), color: field(data, 'color', ''), price: sizePrice(itemProduct, field(data, 'size', ''), field(data, 'color', '')), images: itemProduct.data.images || [] };
     cart.items.push(item);
     await storeCart(cart);
     return json(item, 201);
@@ -106,7 +107,8 @@ export async function orderRoutes(request, parts, url) {
   if (method === 'POST' && !id) {
     const user = await actor(request);
     const input = await body(request);
-    const incoming = field(input, 'items', []);
+    let incoming = field(input, 'items', []);
+    if (typeof incoming === 'string') { try { incoming = JSON.parse(incoming); } catch { throw new HttpError(400, 'Invalid items.'); } }
     if (!Array.isArray(incoming) || !incoming.length || incoming.length > 100) throw new HttpError(400, 'At least one order item is required.');
     const items = [];
     for (const raw of incoming) {
@@ -114,7 +116,7 @@ export async function orderRoutes(request, parts, url) {
       const quantity = number(field(raw, 'quantity'));
       if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) throw new HttpError(400, 'Invalid quantity.');
       items.push({ id: crypto.randomUUID(), productId: p.id, productName: p.name, productCode: p.code,
-        quantity, priceAtPurchase: sizePrice(p, field(raw, 'size', '')), size: field(raw, 'size', ''), color: field(raw, 'color', '') });
+        quantity, priceAtPurchase: sizePrice(p, field(raw, 'size', ''), field(raw, 'color', '')), size: field(raw, 'size', ''), color: field(raw, 'color', '') });
     }
     const fullName = String(field(input, 'fullName', field(input, 'fullname', ''))).trim();
     const phoneNumber = String(field(input, 'phoneNumber', '')).trim();
@@ -126,8 +128,7 @@ export async function orderRoutes(request, parts, url) {
     const productsSubtotal = items.reduce((sum, item) => sum + item.priceAtPurchase * item.quantity, 0);
     const discount = await validDiscount(field(input, 'discountCode'), productsSubtotal);
     const total = Math.max(0, Math.round((productsSubtotal - discount.amount + Number(shipping.fee)) * 100) / 100);
-    const paymentMethod = number(field(input, 'paymentMethod', 0));
-    if (paymentMethod !== 0) throw new HttpError(400, 'Only payment on delivery is available.');
+    const { paymentMethod, paymentScreenshotUrl } = await paymentDetails(input);
     const deliveryDate = field(input, 'deliveryDate');
     if (!deliveryDate || Number.isNaN(Date.parse(deliveryDate))) throw new HttpError(400, 'Valid delivery date is required.');
     const row = {
@@ -135,7 +136,7 @@ export async function orderRoutes(request, parts, url) {
       customer_id: user?.id || null,
       total, status: 0,
       data: { items, fullName, phoneNumber, address, governorate, deliveryDate,
-        paymentMethod, discountCodeUsed: discount.row?.code || null, discountAmount: discount.amount,
+        paymentMethod, paymentScreenshotUrl, discountCodeUsed: discount.row?.code || null, discountAmount: discount.amount,
         shippingFee: Number(shipping.fee), productsSubtotal, notes: field(input, 'notes', null), paymentTransactionId: null },
     };
     const created = unwrap(await db.from('orders').insert(row).select().single());

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { CartItem } from '../types';
+import PaymentSelector, { PaymentCode } from '../components/PaymentSelector';
 
 // Interfaces (Unchanged)
 interface ShippingFee {
@@ -85,6 +86,8 @@ const CheckoutPage: React.FC = () => {
     deliveryDate: '',
   });
 
+  const [paymentCode, setPaymentCode] = useState<PaymentCode>(0);
+  const [paymentScreenshot, setPaymentScreenshot] = useState<File | null>(null);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [shippingFees, setShippingFees] = useState<ShippingFee[]>([]);
   const [loadingShippingFees, setLoadingShippingFees] = useState(true);
@@ -339,9 +342,12 @@ const CheckoutPage: React.FC = () => {
         newErrors.deliveryDate = 'تاريخ الاستلام يجب أن يكون في المستقبل';
       }
     }
+    if (paymentCode !== 0 && !paymentScreenshot) {
+      newErrors.paymentScreenshot = 'يرجى رفع صورة تأكيد التحويل';
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [formData]);
+  }, [formData, paymentCode, paymentScreenshot]);
 
   // --- Order Submission Logic (Unchanged) ---
   const handleSubmit = useCallback(
@@ -362,9 +368,8 @@ const CheckoutPage: React.FC = () => {
       try {
         const token = localStorage.getItem('accessToken');
 
-        const headers: Record<string, string> = {
-          'Content-Type': 'application/json',
-        };
+        const headers: Record<string, string> = {};
+        if (paymentCode === 0) headers['Content-Type'] = 'application/json';
         if (token) {
           headers['Authorization'] = `Bearer ${token}`;
         }
@@ -375,7 +380,7 @@ const CheckoutPage: React.FC = () => {
           address: formData.address.trim(),
           governorate: formData.governorate.trim(),
           discountCode: discount?.code || null,
-          paymentMethod: formData.paymentMethod === 'cash' ? 0 : 1,
+          paymentMethod: paymentCode,
           notes: formData.notes.trim() || null,
           deliveryDate: formData.deliveryDate,
           items: state.cart.map((item) => ({
@@ -390,7 +395,17 @@ const CheckoutPage: React.FC = () => {
         const response = await fetch(`${apiUrl}/api/orders`, {
           method: 'POST',
           headers,
-          body: JSON.stringify(requestBody),
+          body: (() => {
+            if (paymentCode === 0) return JSON.stringify(requestBody);
+            // Online payments are sent as multipart so the receipt screenshot can travel with the order.
+            const multipart = new FormData();
+            Object.entries(requestBody).forEach(([key, value]) => {
+              if (value === null || value === undefined) return;
+              multipart.append(key, key === 'items' ? JSON.stringify(value) : String(value));
+            });
+            if (paymentScreenshot) multipart.append('paymentScreenshot', paymentScreenshot);
+            return multipart;
+          })(),
         });
 
         if (!response.ok) {
@@ -458,8 +473,7 @@ const CheckoutPage: React.FC = () => {
           discountCode: discount?.code || null,
           discountAmount: Number(discountAmount.toFixed(2)),
           paymentMethod: mapPaymentMethod(
-            orderResult.paymentMethod ||
-            (formData.paymentMethod === 'cash' ? 0 : 1)
+            orderResult.paymentMethod ?? paymentCode
           ),
           status: mapStatus(orderResult.status || 0),
           createdAt: orderResult.date || new Date().toISOString(),
@@ -513,6 +527,8 @@ const CheckoutPage: React.FC = () => {
       isSubmitting,
       validateForm,
       formData,
+      paymentCode,
+      paymentScreenshot,
       discount,
       state.cart,
       total,
@@ -950,23 +966,21 @@ const CheckoutPage: React.FC = () => {
                   <span>طريقة الدفع *</span>
                   <CreditCard className="h-4 w-4 sm:h-5 sm:w-5" />
                 </label>
-                <label className="flex items-center justify-end gap-3 p-3 sm:p-4 border-2 border-purple-200 rounded-lg sm:rounded-xl cursor-pointer hover:bg-purple-50 transition-colors">
-                  <span className="text-gray-700 font-medium text-sm sm:text-base flex items-center gap-2">
-                    <span>الدفع عند الاستلام</span>
-                    <Truck className="h-4 w-4 sm:h-5 sm:w-5" />
-                  </span>
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value="cash"
-                    checked={formData.paymentMethod === 'cash'}
-                    onChange={(e) =>
-                      handleInputChange('paymentMethod', e.target.value)
-                    }
-                    className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600"
-                    disabled={isSubmitting}
-                  />
-                </label>
+                <PaymentSelector
+                  value={paymentCode}
+                  onChange={(code) => {
+                    setPaymentCode(code);
+                    if (code === 0) setPaymentScreenshot(null);
+                  }}
+                  screenshot={paymentScreenshot}
+                  onScreenshotChange={(file) => {
+                    setPaymentScreenshot(file);
+                    if (file) setErrors((prev) => { const next = { ...prev }; delete next.paymentScreenshot; return next; });
+                  }}
+                  amount={total}
+                  disabled={isSubmitting}
+                  error={errors.paymentScreenshot}
+                />
               </div>
 
               {/* Submit Button */}
